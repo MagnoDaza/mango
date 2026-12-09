@@ -15,3 +15,7 @@ docker build --build-arg BUILD=oss .
 La compilación `BUILD=oss` excluye todo el código de `server/private/`, que está bajo la Fossorial Commercial License.
 
 Consulta [LICENSE](LICENSE) y [NOTICE](NOTICE) para conocer los términos de licencia y la procedencia del código.
+
+## Instalar en un VPS
+
+Sigue la guía [docs/instalar-en-vps.md](docs/instalar-en-vps.md).

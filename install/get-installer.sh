@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Get installer - Cross-platform installation script
-# Usage: curl -fsSL https://raw.githubusercontent.com/MagnoDaza/mango/plataforma/install/get-installer.sh | bash
+# Usage: curl -fsSL https://raw.githubusercontent.com/MagnoDaza/mango/main/install/get-installer.sh | bash
 
 set -e
 
