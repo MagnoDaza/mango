@@ -9,7 +9,6 @@ import license from "#dynamic/license/license";
 
 export type GetServerInfoResponse = {
     version: string;
-    supporterStatusValid: boolean;
     build: "oss" | "enterprise" | "saas";
     enterpriseLicenseValid: boolean;
     enterpriseLicenseType: string | null;
@@ -37,7 +36,6 @@ export async function getServerInfo(
         return sendResponse<GetServerInfoResponse>(res, {
             data: {
                 version: APP_VERSION,
-                supporterStatusValid: true,
                 build,
                 enterpriseLicenseValid,
                 enterpriseLicenseType

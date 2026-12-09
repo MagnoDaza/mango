@@ -41,7 +41,7 @@ export type UpdateDnsBlockListResponse = DnsBlockListDetail;
 export type DnsBlockCategoryInfo = {
     id: string;
     domainCount: number;
-    // false for categories that need a license the org does not have
+    // False when the category has no domains or the org lacks the license.
     available: boolean;
 };
 

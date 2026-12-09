@@ -1,6 +1,7 @@
 import React from "react";
 import { Container, Img } from "@react-email/components";
 import { build } from "@server/build";
+import config from "@server/lib/config";
 
 // EmailContainer: Wraps the entire email layout
 export function EmailContainer({ children }: { children: React.ReactNode }) {
@@ -13,10 +14,15 @@ export function EmailContainer({ children }: { children: React.ReactNode }) {
 
 // EmailLetterHead: For branding with logo on dark background
 export function EmailLetterHead() {
+    const dashboardUrl = config.getRawConfig().app.dashboard_url;
+    if (!dashboardUrl) {
+        return null;
+    }
+
     return (
         <div className="px-6 pt-8 pb-2 text-center">
             <Img
-                src="https://fossorial-public-assets.s3.us-east-1.amazonaws.com/word_mark_black.png"
+                src={new URL("/logo/word_mark_black.png", dashboardUrl).href}
                 alt="Pangolin Logo"
                 width="135"
                 height="auto"

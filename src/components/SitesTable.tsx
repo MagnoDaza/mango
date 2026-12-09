@@ -22,7 +22,6 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger
 } from "@app/components/ui/dropdown-menu";
-import { InfoPopup } from "@app/components/ui/info-popup";
 import { useEnvContext } from "@app/hooks/useEnvContext";
 import { useNavigationContext } from "@app/hooks/useNavigationContext";
 import { toast } from "@app/hooks/useToast";
@@ -52,9 +51,8 @@ import {
 } from "./ui/controlled-data-table";
 
 import { useOptimisticLabels } from "@app/hooks/useOptimisticLabels";
-import { orgQueries, productUpdatesQueries } from "@app/lib/queries";
+import { orgQueries } from "@app/lib/queries";
 import { useQuery } from "@tanstack/react-query";
-import semver from "semver";
 import { LabelColumnFilterButton } from "./LabelColumnFilterButton";
 import { LabelsTableCell } from "./LabelsTableCell";
 
@@ -128,10 +126,6 @@ export default function SitesTable({
 
     const api = createApiClient(useEnvContext());
     const t = useTranslations();
-
-    const { data: latestVersions } = useQuery(
-        productUpdatesQueries.latestVersion(true)
-    );
 
     const booleanSearchFilterSchema = z
         .enum(["true", "false"])
@@ -389,41 +383,15 @@ export default function SitesTable({
                         const agentLabel = isCli ? "Pangolin CLI" : "Newt";
                         const displayedVersion =
                             originalRow.agentVersion ?? originalRow.newtVersion;
-                        // CLI sites report their own version in agentVersion. Older
-                        // Newt installs only have newtVersion.
-                        const comparedVersion = isCli
-                            ? originalRow.agentVersion
-                            : displayedVersion;
-                        const latestVersion = isCli
-                            ? latestVersions?.data?.cli?.latestVersion
-                            : latestVersions?.data?.newt?.latestVersion;
-                        const updateAvailable = Boolean(
-                            latestVersion &&
-                            comparedVersion &&
-                            semver.valid(comparedVersion) &&
-                            semver.valid(latestVersion) &&
-                            semver.lt(comparedVersion, latestVersion)
-                        );
                         return (
-                            <div className="flex items-center space-x-1">
-                                <Badge variant="secondary">
-                                    <div className="flex items-center space-x-1">
-                                        <span>{agentLabel}</span>
-                                        {displayedVersion && (
-                                            <span>v{displayedVersion}</span>
-                                        )}
-                                    </div>
-                                </Badge>
-                                {updateAvailable && (
-                                    <InfoPopup
-                                        info={t(
-                                            isCli
-                                                ? "cliUpdateAvailableInfo"
-                                                : "newtUpdateAvailableInfo"
-                                        )}
-                                    />
-                                )}
-                            </div>
+                            <Badge variant="secondary">
+                                <div className="flex items-center space-x-1">
+                                    <span>{agentLabel}</span>
+                                    {displayedVersion && (
+                                        <span>v{displayedVersion}</span>
+                                    )}
+                                </div>
+                            </Badge>
                         );
                     }
 
@@ -664,7 +632,6 @@ export default function SitesTable({
         orgId,
         t,
         searchParams,
-        latestVersions,
         statusHistoryQuery.data,
         statusHistoryQuery.isLoading
     ]);

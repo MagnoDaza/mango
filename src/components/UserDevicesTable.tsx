@@ -10,7 +10,6 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger
 } from "@app/components/ui/dropdown-menu";
-import { InfoPopup } from "@app/components/ui/info-popup";
 import { useEnvContext } from "@app/hooks/useEnvContext";
 import { useNavigationContext } from "@app/hooks/useNavigationContext";
 import { getNextSortOrder, getSortDirection } from "@app/lib/sortColumn";
@@ -43,12 +42,6 @@ import IdpTypeBadge from "./IdpTypeBadge";
 import { UserSelector, type SelectedUser } from "./user-selector";
 import { Badge } from "./ui/badge";
 import { ControlledDataTable } from "./ui/controlled-data-table";
-import {
-    productUpdatesQueries,
-    type LatestVersionResponse
-} from "@app/lib/queries";
-import { useQuery } from "@tanstack/react-query";
-import semver from "semver";
 
 function DetailItem({
     label,
@@ -157,9 +150,6 @@ export default function UserDevicesTable({
         searchParams
     } = useNavigationContext();
     const [isRefreshing, startTransition] = useTransition();
-    const data = useQuery(productUpdatesQueries.latestVersion(true));
-
-    const latestPlatformVersions = data.data?.data;
 
     const userIdQ = searchParams.get("userId");
     const selectedUser: SelectedUser | null = useMemo(() => {
@@ -711,63 +701,18 @@ export default function UserDevicesTable({
                 cell: ({ row }) => {
                     const originalRow = row.original;
 
-                    const agentVersionMap: Record<string, string> = {
-                        "Pangolin Windows": "windows",
-                        "Pangolin Android": "android",
-                        "Pangolin iOS": "ios",
-                        "Pangolin iPadOS": "ios",
-                        "Pangolin macOS": "mac",
-                        "Pangolin CLI": "cli",
-                        "Olm CLI": "olm"
-                    };
-
                     // agentVersion was added after olmVersion, and older olm
                     // clients report the app version in olmVersion, so fall
                     // back to it for rows that have not re-registered yet.
                     const displayedVersion =
                         originalRow.agentVersion ?? originalRow.olmVersion;
 
-                    let updateAvailable = false;
-
-                    if (
-                        displayedVersion &&
-                        originalRow.agent &&
-                        latestPlatformVersions
-                    ) {
-                        const agent = agentVersionMap[
-                            originalRow.agent
-                        ] as keyof LatestVersionResponse;
-
-                        if (agent in latestPlatformVersions) {
-                            const latestAgentVersion =
-                                latestPlatformVersions[agent];
-
-                            updateAvailable = Boolean(
-                                semver.valid(displayedVersion) &&
-                                semver.lt(
-                                    displayedVersion,
-                                    latestAgentVersion.latestVersion
-                                )
-                            );
-                        }
-                    }
-
-                    return (
-                        <div className="flex items-center space-x-1">
-                            {originalRow.agent && displayedVersion ? (
-                                <Badge variant="secondary">
-                                    {originalRow.agent +
-                                        " v" +
-                                        displayedVersion}
-                                </Badge>
-                            ) : (
-                                "-"
-                            )}
-
-                            {updateAvailable && (
-                                <InfoPopup info={t("updateAvailableInfo")} />
-                            )}
-                        </div>
+                    return originalRow.agent && displayedVersion ? (
+                        <Badge variant="secondary">
+                            {originalRow.agent + " v" + displayedVersion}
+                        </Badge>
+                    ) : (
+                        "-"
                     );
                 }
             },
@@ -1001,7 +946,7 @@ export default function UserDevicesTable({
         }
 
         return allOptions;
-    }, [t, latestPlatformVersions]);
+    }, [t]);
 
     const handlePaginationChange = (newPage: PaginationState) => {
         searchParams.set("page", (newPage.pageIndex + 1).toString());

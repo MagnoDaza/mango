@@ -1,20 +1,10 @@
-import logger from "@server/logger";
-import { regionalCache as cache } from "#dynamic/lib/cache";
+import { createHash } from "node:crypto";
 
-const VERSIONS_URL = "https://api.fossorial.io/api/v1/versions";
 const FETCH_TIMEOUT_MS = 5000;
-
-// Last known good response. Never expires, so it keeps serving while the
-// Fossorial API is unreachable, even across restarts/nodes (with redis).
-const VERSIONS_KEY = "cache:fossorialVersions";
-// Short-lived marker controlling how often we re-check. The Fossorial API
-// itself refreshes from GitHub every 30 minutes, so polling faster is wasted.
-const VERSIONS_FRESH_KEY = "cache:fossorialVersionsFresh";
 const VERSIONS_REFRESH_SECONDS = 15 * 60;
 
 export type AutoUpdateInfo = {
-    // Release tag that self-updating agents should move to. The Fossorial
-    // API holds a release back for a day after it's published.
+    // Release tag that self-updating agents should move to.
     version: string;
     // release asset filename -> sha256 hex
     assetDigests: Record<string, string>;
@@ -26,7 +16,7 @@ export type ProductVersion = {
     autoUpdate?: AutoUpdateInfo;
 };
 
-// Keys match the Fossorial API response (including its "panglin-node" typo).
+// Keep the legacy "panglin-node" spelling for versions feed compatibility.
 export type ProductName =
     | "pangolin"
     | "newt"
@@ -41,19 +31,24 @@ export type ProductName =
 
 export type LatestVersions = Partial<Record<ProductName, ProductVersion>>;
 
-let inflight: Promise<LatestVersions | null> | null = null;
+const inflight = new Map<string, Promise<LatestVersions | null>>();
 
 async function fetchLatestVersions(
+    upstreamUrl: string,
+    cacheKey: string,
     stored: LatestVersions | undefined
 ): Promise<LatestVersions | null> {
+    const { regionalCache: cache } = await import("#dynamic/lib/cache");
+    const { default: logger } = await import("@server/logger");
+
     try {
-        const res = await fetch(VERSIONS_URL, {
+        const res = await fetch(upstreamUrl, {
             signal: AbortSignal.timeout(FETCH_TIMEOUT_MS)
         });
 
         if (!res.ok) {
             logger.warn(
-                `Failed to fetch latest versions from the Fossorial API: ${res.status} ${res.statusText}`
+                `Failed to fetch latest versions: ${res.status} ${res.statusText}`
             );
             return stored ?? null;
         }
@@ -61,7 +56,7 @@ async function fetchLatestVersions(
         const body = await res.json();
         const data = body?.data;
         if (!data || typeof data !== "object" || Array.isArray(data)) {
-            logger.warn("Fossorial API returned no version data");
+            logger.warn("Versions endpoint returned no version data");
             return stored ?? null;
         }
 
@@ -69,17 +64,17 @@ async function fetchLatestVersions(
         // good response, so a partial refresh never loses data.
         const versions: LatestVersions = { ...stored, ...data };
 
-        await cache.set(VERSIONS_KEY, versions, 0);
-        await cache.set(VERSIONS_FRESH_KEY, true, VERSIONS_REFRESH_SECONDS);
+        await cache.set(cacheKey, versions, 0);
+        await cache.set(`${cacheKey}:fresh`, true, VERSIONS_REFRESH_SECONDS);
         return versions;
     } catch (error: any) {
         if (error?.name === "TimeoutError" || error?.name === "AbortError") {
             logger.warn(
-                `Request for latest versions to the Fossorial API timed out (${FETCH_TIMEOUT_MS}ms)`
+                `Request for latest versions timed out (${FETCH_TIMEOUT_MS}ms)`
             );
         } else {
             logger.warn(
-                "Error fetching latest versions from the Fossorial API:",
+                "Error fetching latest versions:",
                 error?.message || error
             );
         }
@@ -88,30 +83,41 @@ async function fetchLatestVersions(
 }
 
 /**
- * Returns the latest released versions of every Fossorial product, as
- * reported by the Fossorial API (which tracks GitHub releases so Pangolin
- * doesn't have to). The last good response is cached indefinitely and
- * re-checked every 15 minutes; when the API is unreachable the cached data
- * keeps being served and each later call retries.
+ * Rechecks the configured versions feed every 15 minutes. The last good
+ * response remains available when the feed is unreachable.
  */
-export async function getLatestVersions(): Promise<LatestVersions | null> {
-    const stored = await cache.get<LatestVersions>(VERSIONS_KEY);
-    if (stored && (await cache.has(VERSIONS_FRESH_KEY))) {
+export async function getLatestVersions(
+    upstreamUrl?: string
+): Promise<LatestVersions | null> {
+    if (!upstreamUrl) {
+        return null;
+    }
+
+    const { regionalCache: cache } = await import("#dynamic/lib/cache");
+    const digest = createHash("sha256").update(upstreamUrl).digest("hex");
+    const cacheKey = `cache:latestVersions:${digest}`;
+    const stored = await cache.get<LatestVersions>(cacheKey);
+    if (stored && (await cache.has(`${cacheKey}:fresh`))) {
         return stored;
     }
 
     // Collapse concurrent refreshes in this process into one request.
-    if (!inflight) {
-        inflight = fetchLatestVersions(stored).finally(() => {
-            inflight = null;
-        });
+    let refresh = inflight.get(cacheKey);
+    if (!refresh) {
+        refresh = fetchLatestVersions(upstreamUrl, cacheKey, stored).finally(
+            () => inflight.delete(cacheKey)
+        );
+        inflight.set(cacheKey, refresh);
     }
-    return inflight;
+    return refresh;
 }
 
 export async function getLatestVersion(
     product: ProductName
 ): Promise<ProductVersion | null> {
-    const versions = await getLatestVersions();
+    const { default: config } = await import("@server/lib/config");
+    const versions = await getLatestVersions(
+        config.getRawConfig().versions?.upstream_url
+    );
     return versions?.[product] ?? null;
 }

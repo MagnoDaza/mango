@@ -7,10 +7,8 @@ import { pullEnv } from "@app/lib/pullEnv";
 import { sanitizeEnvForClientPayload } from "@app/lib/publicEnv";
 import ThemeDataProvider from "@app/providers/ThemeDataProvider";
 import SplashImage from "@app/components/SplashImage";
-import SupportStatusProvider from "@app/providers/SupporterStatusProvider";
 import { priv } from "@app/lib/api";
 import { AxiosResponse } from "axios";
-import { IsSupporterKeyVisibleResponse } from "@server/routers/supporterKey";
 import LicenseStatusProvider from "@app/providers/LicenseStatusProvider";
 import { GetLicenseStatusResponse } from "@server/routers/license/types";
 import LicenseViolation from "@app/components/LicenseViolation";
@@ -20,7 +18,6 @@ import { getLocale } from "next-intl/server";
 import { Toaster } from "@app/components/ui/toaster";
 import { build } from "@server/build";
 import { TopLoader } from "@app/components/Toploader";
-import Script from "next/script";
 import { TanstackQueryProvider } from "@app/components/TanstackQueryProvider";
 import { TailwindIndicator } from "@app/components/TailwindIndicator";
 import { ViewportHeightFix } from "@app/components/ViewportHeightFix";
@@ -80,16 +77,6 @@ export default async function RootLayout({
     );
     const locale = await getLocale();
 
-    // const supporterData = {
-    //     visible: true
-    // } as any;
-
-    // const res = await priv.get<AxiosResponse<IsSupporterKeyVisibleResponse>>(
-    //     "supporter-key/visible"
-    // );
-    // supporterData.visible = res.data.data.visible;
-    // supporterData.tier = res.data.data.tier;
-
     let licenseStatus: GetLicenseStatusResponse;
     if (build === "enterprise") {
         const licenseStatusRes = await cache(
@@ -118,13 +105,6 @@ export default async function RootLayout({
             <body className={`${fontClassName} h-screen-safe overflow-hidden`}>
                 <StoreInternalRedirect />
                 <TopLoader />
-                {/* build === "saas" && (
-                    <Script
-                        src="https://rybbit.fossorial.io/api/script.js"
-                        data-site-id="fe1ff2a33287"
-                        strategy="afterInteractive"
-                    />
-                )*/}
                 <ViewportHeightFix />
                 <NextIntlClientProvider>
                     <ThemeProvider
@@ -139,9 +119,6 @@ export default async function RootLayout({
                                     <LicenseStatusProvider
                                         licenseStatus={licenseStatus}
                                     >
-                                        {/* <SupportStatusProvider
-                                            supporterStatus={supporterData}
-                                        > */}
                                         {/* Main content */}
                                         <div className="h-full flex flex-col">
                                             <div className="flex-1 overflow-auto">
@@ -152,7 +129,6 @@ export default async function RootLayout({
                                                 <LicenseViolation />
                                             </div>
                                         </div>
-                                        {/* </SupportStatusProvider> */}
                                     </LicenseStatusProvider>
                                     <Toaster />
                                 </TanstackQueryProvider>

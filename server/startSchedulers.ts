@@ -2,7 +2,6 @@ import { build } from "@server/build";
 import { startPingAccumulator } from "./routers/newt/pingAccumulator";
 import { startOlmOfflineChecker } from "./routers/olm";
 import { startNewtOfflineChecker } from "./routers/newt";
-import { initTelemetryClient } from "@server/lib/telemetry";
 import { initLogCleanupInterval } from "@server/lib/cleanupLogs";
 import { initAcmeCertSync } from "@server/lib/acmeCertSync";
 import { startRebuildQueueProcessor } from "@server/lib/rebuildClientAssociations";
@@ -19,8 +18,6 @@ export function startSchedulers() {
         startOlmOfflineChecker(); // this is to handle the offline check for olms
         startNewtOfflineChecker(); // this is to handle the offline check for newts
     }
-
-    initTelemetryClient();
 
     initLogCleanupInterval();
     // all builds: unlike logs, test link results are cleaned up on saas too

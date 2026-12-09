@@ -119,7 +119,6 @@
         "nodemailer": "10.6.1",
         "oslo": "1.2.1",
         "pg": "8.23.1",
-        "posthog-node": "6.2.0",
         "qrcode.react": "4.2.0",
         "re2js": "2.10.0",
         "react": "19.3.1",

@@ -212,6 +212,14 @@ export class AiModelCatalog {
      * Call once at server startup.
      */
     async init(): Promise<void> {
+        const { file, merge_file, upstream_url } =
+            config.getRawConfig().ai.model_catalog;
+        if (!file && !merge_file && !upstream_url) {
+            logger.warn(
+                "AI model catalog is not configured. Usage costs are unavailable and USD budgets do not accumulate spend. Configure ai.model_catalog.file or ai.model_catalog.upstream_url."
+            );
+            return;
+        }
         await this.refresh();
         this.scheduleNextRefresh();
     }
@@ -367,9 +375,12 @@ export class AiModelCatalog {
         const { file, merge_file, upstream_url } =
             config.getRawConfig().ai.model_catalog;
 
-        const fetched = file
-            ? await this.fetchFromFile(file)
-            : await this.fetchFromUpstream(upstream_url);
+        let fetched: AiModelCatalogEntry[] | null = [];
+        if (file) {
+            fetched = await this.fetchFromFile(file);
+        } else if (upstream_url) {
+            fetched = await this.fetchFromUpstream(upstream_url);
+        }
 
         if (!fetched) {
             logger.debug(

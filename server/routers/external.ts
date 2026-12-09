@@ -12,7 +12,6 @@ import * as role from "./role";
 import * as dnsBlocking from "./dnsBlocking";
 import * as client from "./client";
 import * as siteResource from "./siteResource";
-import * as supporterKey from "./supporterKey";
 import * as accessToken from "./accessToken";
 import * as idp from "./idp";
 import * as blueprints from "./blueprints";
@@ -1223,12 +1222,6 @@ authenticated.get(
 authenticated.get(`/org/:orgId/overview`, verifyOrgAccess, org.getOrgOverview);
 
 authenticated.get(`/server-info`, serverInfo.getServerInfo);
-
-authenticated.post(
-    `/supporter-key/validate`,
-    supporterKey.validateSupporterKey
-);
-authenticated.post(`/supporter-key/hide`, supporterKey.hideSupporterKey);
 
 unauthenticated.get(
     "/resource/:resourceGuid/auth",

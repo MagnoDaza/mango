@@ -99,7 +99,6 @@ import type { ListTargetsResponse } from "@server/routers/target";
 import type { ListAccessTokensResponse } from "@server/routers/accessToken";
 import type { ListUsersResponse } from "@server/routers/user";
 import type { ListMyVirtualApiKeysResponse } from "@server/routers/virtualApiKey/types";
-import type ResponseT from "@server/types/Response";
 import {
     infiniteQueryOptions,
     keepPreviousData,
@@ -107,65 +106,10 @@ import {
 } from "@tanstack/react-query";
 import { isAxiosError, type AxiosResponse } from "axios";
 import z from "zod";
-import { remote } from "./api";
 import { durationToMs } from "./durationToMs";
 
 export { buildLauncherSearchParams } from "@app/lib/launcherSearchParams";
 export type { LauncherQueryFilters } from "@app/lib/launcherSearchParams";
-
-export type ProductUpdate = {
-    link: string | null;
-    build: "enterprise" | "oss" | "saas" | null;
-    id: number;
-    type: "Update" | "Important" | "New" | "Warning";
-    title: string;
-    contents: string;
-    publishedAt: Date;
-    showUntil: Date;
-};
-
-export type LatestVersionResponse = {
-    pangolin: {
-        latestVersion: string;
-        releaseNotes: string;
-    };
-    newt: {
-        latestVersion: string;
-        releaseNotes: string;
-    };
-    cli: {
-        latestVersion: string;
-        releaseNotes: string;
-    };
-    olm: {
-        latestVersion: string;
-        releaseNotes: string;
-    };
-    linux: {
-        latestVersion: string;
-        releaseNotes: string;
-    };
-    "panglin-node": {
-        latestVersion: string;
-        releaseNotes: string;
-    };
-    windows: {
-        latestVersion: string;
-        releaseNotes: string;
-    };
-    android: {
-        latestVersion: string;
-        releaseNotes: string;
-    };
-    mac: {
-        latestVersion: string;
-        releaseNotes: string;
-    };
-    ios: {
-        latestVersion: string;
-        releaseNotes: string;
-    };
-};
 
 // `SyncOrgIdpResponse` lives in the private server code, which the frontend can't import
 export type IdpSyncEntry = {
@@ -383,51 +327,6 @@ export const idpIdentifierMigrationQueries = {
             gcTime: 0,
             retry: false,
             refetchOnWindowFocus: false
-        })
-};
-
-export const productUpdatesQueries = {
-    list: (enabled: boolean, version?: string) =>
-        queryOptions({
-            queryKey: ["PRODUCT_UPDATES"] as const,
-            queryFn: async ({ signal }) => {
-                const sp = new URLSearchParams({
-                    build,
-                    ...(version ? { version } : {})
-                });
-                const data = await remote.get<ResponseT<ProductUpdate[]>>(
-                    `/product-updates?${sp.toString()}`,
-                    { signal }
-                );
-                return data.data;
-            },
-            refetchInterval: (query) => {
-                if (query.state.data) {
-                    return durationToMs(5, "minutes");
-                }
-                return false;
-            },
-            enabled
-        }),
-    latestVersion: (enabled: boolean) =>
-        queryOptions({
-            queryKey: ["LATEST_VERSION"] as const,
-            queryFn: async ({ signal }) => {
-                const data = await remote.get<ResponseT<LatestVersionResponse>>(
-                    "/versions",
-                    { signal }
-                );
-                return data.data;
-            },
-            placeholderData: keepPreviousData,
-            refetchInterval: (query) => {
-                if (query.state.data) {
-                    return durationToMs(30, "minutes");
-                }
-                return false;
-            },
-            enabled: enabled && build !== "saas" // disabled in cloud version
-            // because we don't need to listen for new versions there
         })
 };
 

@@ -25,10 +25,6 @@ function fullEnv(): Env {
             sandbox_mode: false,
             version: "1.24.0",
             dashboardUrl: "https://pangolin.example.com",
-            notifications: {
-                product_updates: true,
-                new_releases: true
-            },
             identityProviderMode: "org"
         },
         email: {
@@ -41,7 +37,6 @@ function fullEnv(): Env {
             allowRawResources: false,
             disableLocalSites: false,
             disableBasicWireguardSites: false,
-            hideSupporterKey: false,
             usePangolinDns: false,
             disableProductHelpBanners: false,
             disableEnterpriseFeatures: false,
@@ -138,7 +133,6 @@ test("sanitizing leaves every field a client needs unchanged", () => {
     assert.deepEqual(out.email, original.email);
     assert.deepEqual(out.flags, original.flags);
     assert.deepEqual(out.branding, original.branding);
-    assert.deepEqual(out.app.notifications, original.app.notifications);
     assert.equal(out.app.dashboardUrl, original.app.dashboardUrl);
     assert.equal(out.app.environment, original.app.environment);
     assert.equal(out.app.sandbox_mode, original.app.sandbox_mode);

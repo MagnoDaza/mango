@@ -8,8 +8,26 @@ gerbil:
 app:
     dashboard_url: "https://{{.DashboardDomain}}"
     log_level: "info"
-    telemetry:
-        anonymous_usage: true
+
+# Optional Newt and CLI updates. Set both HTTPS URLs together to enable updates.
+# The feed returns JSON with a data object keyed by newt and/or cli. Example:
+# {"data":{"newt":{"autoUpdate":{"version":"v1.0.0","assetDigests":{"newt_linux_amd64":"<sha256 hex>"}}}}}
+# Use the same autoUpdate shape for cli, keyed by the CLI asset filename.
+# Downloads use <download_base_url>/<newt|cli>/releases/download/<version>/<asset>.
+# Assets are newt_<platform> or pangolin-cli_<platform>, with .exe on Windows.
+# versions:
+#     upstream_url: "https://updates.example.com/versions"
+#     download_base_url: "https://updates.example.com"
+
+# Local JSON model catalog with pricing for usage costs and USD budgets.
+# ai:
+#     model_catalog:
+#         file: "./config/ai-model-catalog.json"
+
+# Local directory for built-in DNS blocking. Put the ads list in hosts and
+# other category lists in alternates/<name>/hosts under that directory.
+# dns_blocklists:
+#     path: "./config/dns-blocklists"
 
 domains:
     domain1:

@@ -4,10 +4,6 @@ export type Env = {
         sandbox_mode: boolean;
         version: string;
         dashboardUrl: string;
-        notifications: {
-            product_updates: boolean;
-            new_releases: boolean;
-        };
         identityProviderMode?: "global" | "org";
     };
     server: {
@@ -32,7 +28,6 @@ export type Env = {
         allowRawResources: boolean;
         disableLocalSites: boolean;
         disableBasicWireguardSites: boolean;
-        hideSupporterKey: boolean;
         usePangolinDns: boolean;
         disableProductHelpBanners: boolean;
         disableEnterpriseFeatures: boolean;

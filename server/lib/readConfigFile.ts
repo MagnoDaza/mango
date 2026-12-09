@@ -32,32 +32,20 @@ export const configSchema = z
                     .optional()
                     .default("info"),
                 save_logs: z.boolean().optional().default(false),
-                log_failed_attempts: z.boolean().optional().default(false),
-                telemetry: z
-                    .object({
-                        anonymous_usage: z.boolean().optional().default(true)
-                    })
-                    .prefault({}),
-                notifications: z
-                    .object({
-                        product_updates: z.boolean().optional().default(true),
-                        new_releases: z.boolean().optional().default(true)
-                    })
-                    .prefault({})
+                log_failed_attempts: z.boolean().optional().default(false)
             })
             .optional()
             .default({
                 log_level: "info",
                 save_logs: false,
-                log_failed_attempts: false,
-                telemetry: {
-                    anonymous_usage: true
-                },
-                notifications: {
-                    product_updates: true,
-                    new_releases: true
-                }
+                log_failed_attempts: false
             }),
+        versions: z
+            .object({
+                upstream_url: z.url({ protocol: /^https$/ }),
+                download_base_url: z.url({ protocol: /^https$/ })
+            })
+            .optional(),
         domains: z
             .record(
                 z.string(),
@@ -468,10 +456,7 @@ export const configSchema = z
             .object({
                 model_catalog: z
                     .object({
-                        upstream_url: z
-                            .url()
-                            .optional()
-                            .default("https://api.fossorial.io/api/v1/models"),
+                        upstream_url: z.url().optional(),
                         // No default - only used when an operator wants to
                         // pin the catalog to a local file instead of
                         // fetching it from upstream_url.
@@ -501,10 +486,7 @@ export const configSchema = z
         // memory and checked for updates in the background.
         dns_blocklists: z
             .object({
-                upstream_url: z
-                    .url()
-                    .optional()
-                    .default("https://api.fossorial.io/api/v1/dns-blocklists"),
+                upstream_url: z.url().optional(),
                 // No default - only used when an operator wants to read the
                 // lists from a local directory instead of upstream_url. The
                 // directory holds a hosts file (ads) and

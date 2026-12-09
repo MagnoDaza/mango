@@ -24,16 +24,6 @@ export function pullEnv(): Env {
             sandbox_mode: process.env.SANDBOX_MODE === "true" ? true : false,
             version: process.env.APP_VERSION as string,
             dashboardUrl: process.env.DASHBOARD_URL as string,
-            notifications: {
-                product_updates:
-                    process.env.PRODUCT_UPDATES_NOTIFICATION_ENABLED === "true"
-                        ? true
-                        : false,
-                new_releases:
-                    process.env.NEW_RELEASES_NOTIFICATION_ENABLED === "true"
-                        ? true
-                        : false
-            },
             identityProviderMode: process.env.IDENTITY_PROVIDER_MODE as
                 "org" | "global" | undefined
         },
@@ -59,8 +49,6 @@ export function pullEnv(): Env {
                 process.env.FLAGS_DISABLE_BASIC_WIREGUARD_SITES === "true"
                     ? true
                     : false,
-            hideSupporterKey:
-                process.env.HIDE_SUPPORTER_KEY === "true" ? true : false,
             usePangolinDns:
                 process.env.USE_PANGOLIN_DNS === "true" ? true : false,
             disableProductHelpBanners:

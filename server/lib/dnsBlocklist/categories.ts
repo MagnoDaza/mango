@@ -25,8 +25,7 @@ export function categoryShowsBlockPage(category: DnsBlockCategory): boolean {
 }
 
 /**
- * Where the category domain sets come from: the Fossorial API by default, or
- * files on disk when an operator points `dns_blocklists.path` at a directory.
+ * Access to category domain sets supplied by the configured blocklist source.
  */
 export type BlocklistSource = {
     /** All domains in a category. */

@@ -35,8 +35,6 @@ import { initAiModelCatalog } from "@server/lib/aiModelCatalog";
 async function startServers() {
     await setHostMeta();
 
-    await config.initServer();
-
     license.setServerSecret(config.getRawConfig().server.secret!);
     await license.check();
 

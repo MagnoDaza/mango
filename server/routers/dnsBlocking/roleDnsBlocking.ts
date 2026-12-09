@@ -10,8 +10,8 @@ import { OpenAPITags, registry } from "@server/openApi";
 import { eq } from "drizzle-orm";
 import {
     DNS_BLOCK_CATEGORIES,
-    getBlocklistSource,
-    isDnsBlockCategory
+    isDnsBlockCategory,
+    listBlocklistCategories
 } from "@server/lib/dnsBlocklist/source";
 import { parseCategories } from "@server/lib/dnsBlocklist/resolve";
 import { pushBlocklistForRoles } from "@server/lib/dnsBlocklist";
@@ -69,17 +69,9 @@ export async function listDnsBlockCategories(
         const { orgId } = parsedParams.data;
 
         const entitlements = await getDnsBlockEntitlements(orgId);
-        const source = getBlocklistSource();
-
-        const categories = [];
-        for (const id of DNS_BLOCK_CATEGORIES) {
-            categories.push({
-                id,
-                domainCount: await source.getCategoryCount(id),
-                // Ads and malware is a community feature
-                available: id === "ads" || entitlements.allCategories
-            });
-        }
+        const categories = await listBlocklistCategories(
+            entitlements.allCategories
+        );
 
         return response<ListDnsBlockCategoriesResponse>(res, {
             data: {

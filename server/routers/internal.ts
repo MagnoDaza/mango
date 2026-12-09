@@ -4,7 +4,6 @@ import * as traefik from "@server/routers/traefik";
 import * as resource from "@server/routers/resource";
 import * as badger from "@server/routers/badger";
 import * as auth from "@server/routers/auth";
-import * as supporterKey from "@server/routers/supporterKey";
 import * as idp from "@server/routers/idp";
 import * as ssh from "@server/routers/ssh";
 import HttpCode from "@server/types/HttpCode";
@@ -35,11 +34,6 @@ internalRouter.post(
     verifySessionUserMiddleware,
     verifyResourceAccess,
     resource.getExchangeToken
-);
-
-internalRouter.get(
-    `/supporter-key/visible`,
-    supporterKey.isSupporterKeyVisible
 );
 
 internalRouter.get("/idp", idp.listIdps);

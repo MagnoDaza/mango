@@ -1,11 +1,7 @@
 import { z } from "zod";
-import { __DIRNAME, APP_VERSION } from "@server/lib/consts";
-import { db } from "@server/db";
-import { SupporterKey, supporterKey } from "@server/db";
-import { eq } from "drizzle-orm";
+import { APP_VERSION } from "@server/lib/consts";
 import { configSchema, readConfigFile } from "./readConfigFile";
 import { fromError } from "zod-validation-error";
-import { build } from "@server/build";
 import {
     BROWSER_GATEWAY_TRUST_ENV,
     deriveBrowserGatewayTrustToken
@@ -13,10 +9,6 @@ import {
 
 export class Config {
     private rawConfig!: z.infer<typeof configSchema>;
-
-    supporterData: SupporterKey | null = null;
-
-    supporterHiddenUntil: number | null = null;
 
     isDev: boolean = process.env.ENVIRONMENT !== "prod";
 
@@ -102,16 +94,6 @@ export class Config {
             ? "true"
             : "false";
 
-        process.env.PRODUCT_UPDATES_NOTIFICATION_ENABLED = parsedConfig.app
-            .notifications.product_updates
-            ? "true"
-            : "false";
-
-        process.env.NEW_RELEASES_NOTIFICATION_ENABLED = parsedConfig.app
-            .notifications.new_releases
-            ? "true"
-            : "false";
-
         if (parsedConfig.server.maxmind_db_path) {
             process.env.MAXMIND_DB_PATH = parsedConfig.server.maxmind_db_path;
         }
@@ -138,20 +120,6 @@ export class Config {
         this.rawConfig = parsedConfig;
     }
 
-    public async initServer() {
-        if (!this.rawConfig) {
-            throw new Error("Config not loaded. Call load() first.");
-        }
-
-        await this.checkKeyStatus();
-    }
-
-    private async checkKeyStatus() {
-        if (build == "oss") {
-            this.checkSupporterKey();
-        }
-    }
-
     public getRawConfig() {
         return this.rawConfig;
     }
@@ -167,90 +135,6 @@ export class Config {
             return null;
         }
         return this.rawConfig.domains[domainId];
-    }
-
-    public hideSupporterKey(days: number = 7) {
-        const now = new Date().getTime();
-
-        if (this.supporterHiddenUntil && now < this.supporterHiddenUntil) {
-            return;
-        }
-
-        this.supporterHiddenUntil = now + 1000 * 60 * 60 * 24 * days;
-    }
-
-    public isSupporterKeyHidden() {
-        const now = new Date().getTime();
-
-        if (this.supporterHiddenUntil && now < this.supporterHiddenUntil) {
-            return true;
-        }
-
-        return false;
-    }
-
-    public async checkSupporterKey() {
-        const [key] = await db.select().from(supporterKey).limit(1);
-
-        if (!key) {
-            return;
-        }
-
-        const { key: licenseKey, githubUsername } = key;
-
-        try {
-            const response = await fetch(
-                `https://api.fossorial.io/api/v1/license/validate`,
-                {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({
-                        licenseKey,
-                        githubUsername
-                    })
-                }
-            );
-
-            if (!response.ok) {
-                this.supporterData = key;
-                return;
-            }
-
-            const data = await response.json();
-
-            if (!data.data.valid) {
-                this.supporterData = {
-                    ...key,
-                    valid: false
-                };
-                return;
-            }
-
-            this.supporterData = {
-                ...key,
-                tier: data.data.tier,
-                valid: true
-            };
-
-            // update the supporter key in the database
-            await db
-                .update(supporterKey)
-                .set({
-                    tier: data.data.tier || null,
-                    phrase: data.data.cutePhrase || null,
-                    valid: true
-                })
-                .where(eq(supporterKey.keyId, key.keyId));
-        } catch (e) {
-            this.supporterData = key;
-            console.error("Failed to validate supporter key", e);
-        }
-    }
-
-    public getSupporterData() {
-        return this.supporterData;
     }
 }
 

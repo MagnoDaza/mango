@@ -11,7 +11,6 @@ import {
 } from "@app/components/ui/tooltip";
 import { useEnvContext } from "@app/hooks/useEnvContext";
 import { useLicenseStatusContext } from "@app/hooks/useLicenseStatusContext";
-import { useUserContext } from "@app/hooks/useUserContext";
 import { useSubscriptionStatusContext } from "@app/hooks/useSubscriptionStatusContext";
 import { cn } from "@app/lib/cn";
 import { approvalQueries } from "@app/lib/queries";
@@ -26,10 +25,6 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import SidebarLicenseButton from "./SidebarLicenseButton";
 import { SidebarSupportButton } from "./SidebarSupportButton";
-
-const ProductUpdates = dynamic(() => import("./ProductUpdates"), {
-    ssr: false
-});
 
 const ShowTrialCard = dynamic(() => import("./ShowTrialCard"), {
     ssr: false
@@ -53,7 +48,6 @@ export function LayoutSidebar({
     );
     const pathname = usePathname();
     const isAdminPage = pathname?.startsWith("/admin");
-    const { user } = useUserContext();
     const { isUnlocked, licenseStatus } = useLicenseStatusContext();
     const { env } = useEnvContext();
     const subscriptionContext = useSubscriptionStatusContext();
@@ -100,8 +94,6 @@ export function LayoutSidebar({
     }
 
     const currentOrg = orgs.find((org) => org.orgId === orgId);
-    const canShowProductUpdates =
-        user.serverAdmin || Boolean(currentOrg?.isOwner || currentOrg?.isAdmin);
 
     const showTrial =
         build === "saas" && Boolean(orgId) && subscriptionContext?.isTrial;
@@ -170,14 +162,6 @@ export function LayoutSidebar({
                     isSidebarCollapsed && "pb-4"
                 )}
             >
-                {canShowProductUpdates ? (
-                    <div className="px-4">
-                        <ProductUpdates isCollapsed={isSidebarCollapsed} />
-                    </div>
-                ) : (
-                    <div className="mt-0.2"></div>
-                )}
-
                 {showTrial && (
                     <div className="px-4">
                         <ShowTrialCard

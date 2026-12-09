@@ -37,8 +37,6 @@ import {
 import { QRCodeCanvas } from "qrcode.react";
 import { NewtSiteInstallCommands } from "@app/components/newt-install-commands";
 import type { AxiosResponse } from "axios";
-import { useQuery } from "@tanstack/react-query";
-import { productUpdatesQueries } from "@app/lib/queries";
 
 export default function CredentialsPage() {
     const { env } = useEnvContext();
@@ -63,11 +61,6 @@ export default function CredentialsPage() {
     const [showWireGuardAlert, setShowWireGuardAlert] = useState(false);
     const [loadingDefaults, setLoadingDefaults] = useState(false);
     const [shouldDisconnect, setShouldDisconnect] = useState(true);
-
-    const { data: latestVersions } = useQuery(
-        productUpdatesQueries.latestVersion(true)
-    );
-    const newtVersion = latestVersions?.data?.newt?.latestVersion ?? "latest";
 
     // Fetch site defaults for wireguard sites to show in obfuscated config
     useEffect(() => {

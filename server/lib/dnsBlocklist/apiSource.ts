@@ -51,7 +51,7 @@ const indexResponseSchema = z.object({
 });
 
 /**
- * Downloads the category lists from the Fossorial API and keeps them in
+ * Downloads the category lists from the configured API and keeps them in
  * memory. The ads list is downloaded when the server starts, since nearly
  * every install that blocks anything blocks ads. Other lists are downloaded
  * the first time they are asked for, so an install that never uses a category
@@ -74,13 +74,10 @@ export class ApiBlocklistSource implements BlocklistSource {
     private nextRefreshAt = 0;
     private timer: NodeJS.Timeout | null = null;
 
-    constructor(private readonly urlOverride?: string) {}
+    private readonly url: string;
 
-    private get url(): string {
-        const url =
-            this.urlOverride ??
-            config.getRawConfig().dns_blocklists.upstream_url;
-        return url.replace(/\/+$/, "");
+    constructor(url: string) {
+        this.url = url.replace(/\/+$/, "");
     }
 
     async getCategoryDomains(

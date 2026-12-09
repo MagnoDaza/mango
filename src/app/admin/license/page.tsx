@@ -60,7 +60,6 @@ import ConfirmDeleteDialog from "@app/components/ConfirmDeleteDialog";
 import { SitePriceCalculator } from "@app/components/SitePriceCalculator";
 import { Checkbox } from "@app/components/ui/checkbox";
 import { Alert, AlertDescription, AlertTitle } from "@app/components/ui/alert";
-// import { useSupporterStatusContext } from "@app/hooks/useSupporterStatusContext";
 import { useTranslations } from "next-intl";
 import { getLicenseLimitViolations } from "@app/lib/licenseLimits";
 import LicenseLimitsExceededBanner from "@app/components/LicenseLimitsExceededBanner";
@@ -174,7 +173,6 @@ export default function LicensePage() {
     const [isActivatingLicense, setIsActivatingLicense] = useState(false);
     const [isDeletingLicense, setIsDeletingLicense] = useState(false);
     const [isRecheckingLicense, setIsRecheckingLicense] = useState(false);
-    // const { supporterStatus } = useSupporterStatusContext();
 
     const t = useTranslations();
 
