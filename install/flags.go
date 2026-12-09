@@ -12,7 +12,6 @@ import (
 // driven from scripts such as cloud-init or an AMI first-boot service.
 var (
 	crowdsecFlag       *bool
-	redisFlag          *bool
 	nonInteractiveFlag *bool
 
 	installDirFlag      *string
@@ -22,7 +21,6 @@ var (
 	enterpriseFlag       *bool
 	postgresFlag         *bool
 	postgresPasswordFlag *string
-	redisPasswordFlag    *string
 	baseDomainFlag       *string
 	dashboardDomainFlag  *string
 	letsEncryptEmailFlag *string
@@ -43,19 +41,17 @@ var setFlags = map[string]bool{}
 
 func parseFlags() {
 	crowdsecFlag = flag.Bool("crowdsec", false, "Enable the CrowdSec installation prompt")
-	redisFlag = flag.Bool("redis", false, "Install Redis as caching solution. Required for HA. Not required for the Enterprise version.")
 	nonInteractiveFlag = flag.Bool("non-interactive", false, "Never prompt; use flag values and defaults. Fails if a required value is missing.")
 
 	installDirFlag = flag.String("install-dir", "", "Installation directory (default /opt/pangolin)")
 	containerTypeFlag = flag.String("container-type", "docker", "Container runtime: docker or podman")
 	startContainersFlag = flag.Bool("start-containers", true, "Install and start the containers after generating the configuration")
 
-	enterpriseFlag = flag.Bool("enterprise", false, "Install the Enterprise Edition")
+	enterpriseFlag = flag.Bool("enterprise", false, "Legacy option. Mango provides Community Edition only.")
 	postgresFlag = flag.Bool("postgres", false, "Use PostgreSQL instead of SQLite")
 	postgresPasswordFlag = flag.String("postgres-password", "", "Password for the PostgreSQL pangolin user")
-	redisPasswordFlag = flag.String("redis-password", "", "Password for the Redis service (requires --redis)")
 	baseDomainFlag = flag.String("base-domain", "", "Base domain without subdomain (e.g. example.com)")
-	dashboardDomainFlag = flag.String("dashboard-domain", "", "Domain for the Pangolin dashboard (default pangolin.<base-domain>)")
+	dashboardDomainFlag = flag.String("dashboard-domain", "", "Domain for the Mango dashboard (default mango.<base-domain>)")
 	letsEncryptEmailFlag = flag.String("letsencrypt-email", "", "Email for Let's Encrypt certificates")
 	gerbilFlag = flag.Bool("gerbil", true, "Install Gerbil to allow tunneled connections")
 	ipv6Flag = flag.Bool("ipv6", true, "Enable IPv6 on the Docker network")
@@ -69,6 +65,10 @@ func parseFlags() {
 	smtpNoReplyFlag = flag.String("smtp-no-reply", "", "No-reply email address")
 
 	flag.Parse()
+	if *enterpriseFlag {
+		fmt.Fprintln(os.Stderr, "Error: Mango provides Community Edition only. Remove --enterprise to continue.")
+		os.Exit(1)
+	}
 
 	flag.Visit(func(f *flag.Flag) {
 		setFlags[f.Name] = true

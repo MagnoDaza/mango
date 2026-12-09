@@ -1,5 +1,6 @@
 import { Separator } from "@app/components/ui/separator";
 import { priv } from "@app/lib/api";
+import { MANGO_SOURCE_URL } from "@app/lib/brand";
 import { pullEnv } from "@app/lib/pullEnv";
 import { build } from "@server/build";
 import { GetLicenseStatusResponse } from "@server/routers/license/types";
@@ -34,6 +35,24 @@ export default async function AuthFooter() {
 
     if (hideFooter) return null;
 
+    if (build === "oss") {
+        return (
+            <footer className="w-full mt-12 py-3 mb-6 px-4 text-center text-xs text-muted-foreground">
+                {t("poweredBy")}{" "}
+                <a
+                    href={MANGO_SOURCE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline"
+                >
+                    Mango
+                </a>
+                {" · "}
+                {t("communityEdition")}
+            </footer>
+        );
+    }
+
     return (
         <footer className="hidden md:block w-full mt-12 py-3 mb-6 px-4">
             <div className="container mx-auto flex flex-wrap justify-center items-center h-3 space-x-4 text-xs text-neutral-400 dark:text-neutral-600">
@@ -64,11 +83,9 @@ export default async function AuthFooter() {
                 )}
                 <Separator orientation="vertical" />
                 <span>
-                    {build === "oss"
-                        ? t("communityEdition")
-                        : build === "enterprise"
-                          ? t("enterpriseEdition")
-                          : t("pangolinCloud")}
+                    {build === "enterprise"
+                        ? t("enterpriseEdition")
+                        : t("pangolinCloud")}
                 </span>
                 {build === "enterprise" &&
                 licenseStatus?.isHostLicensed &&

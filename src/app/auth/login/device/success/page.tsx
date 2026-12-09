@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import BrandingLogo from "@app/components/BrandingLogo";
 import { useEnvContext } from "@app/hooks/useEnvContext";
 import { useLicenseStatusContext } from "@app/hooks/useLicenseStatusContext";
+import { build } from "@server/build";
 import { CheckCircle2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -29,7 +30,7 @@ export default function DeviceAuthSuccessPage() {
             /iPad|iPhone|iPod/.test(userAgent) && !(window as any).MSStream;
         const isAndroid = /android/i.test(userAgent);
 
-        if (isAndroid) {
+        if (isAndroid && build !== "oss") {
             // For Android Chrome Custom Tabs, use intent:// scheme which works more reliably
             // This explicitly tells Chrome to send an intent to the app, which will bring
             // SignInCodeActivity back to the foreground (it has launchMode="singleTop")
@@ -43,10 +44,12 @@ export default function DeviceAuthSuccessPage() {
                 // Try to open the app using deep link
                 window.location.href = "pangolin://";
 
-                setTimeout(() => {
-                    window.location.href =
-                        "https://apps.apple.com/app/pangolin/net.pangolin.Pangolin.PangoliniOS";
-                }, 2000);
+                if (build !== "oss") {
+                    setTimeout(() => {
+                        window.location.href =
+                            "https://apps.apple.com/app/pangolin/net.pangolin.Pangolin.PangoliniOS";
+                    }, 2000);
+                }
             }, 500);
         }
     }, []);

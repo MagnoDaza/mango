@@ -380,7 +380,7 @@ export default function SitesTable({
                         // Without these fallbacks the badge renders with no label and
                         // no version at all.
                         const isCli = originalRow.agent === "cli";
-                        const agentLabel = isCli ? "Pangolin CLI" : "Newt";
+                        const agentLabel = isCli ? "Mango CLI" : "Newt";
                         const displayedVersion =
                             originalRow.agentVersion ?? originalRow.newtVersion;
                         return (
@@ -469,7 +469,7 @@ export default function SitesTable({
                             originalRow.exitNodeName.slice(1).toLowerCase();
                         return (
                             <Badge variant="secondary">
-                                Pangolin {capitalizedName}
+                                Mango {capitalizedName}
                             </Badge>
                         );
                     }

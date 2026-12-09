@@ -1,5 +1,6 @@
 "use client";
 
+import { displayAgentName } from "@app/lib/brand";
 import ConfirmDeleteDialog from "@app/components/ConfirmDeleteDialog";
 import { Button } from "@app/components/ui/button";
 import { ExtendedColumnDef } from "@app/components/ui/data-table";
@@ -421,27 +422,27 @@ export default function MachineClientsTable({
                         options={[
                             {
                                 value: "macos",
-                                label: "Pangolin macOS"
+                                label: "Mango macOS"
                             },
                             {
                                 value: "ios",
-                                label: "Pangolin iOS"
+                                label: "Mango iOS"
                             },
                             {
                                 value: "ipados",
-                                label: "Pangolin iPadOS"
+                                label: "Mango iPadOS"
                             },
                             {
                                 value: "android",
-                                label: "Pangolin Android"
+                                label: "Mango Android"
                             },
                             {
                                 value: "windows",
-                                label: "Pangolin Windows"
+                                label: "Mango Windows"
                             },
                             {
                                 value: "cli",
-                                label: "Pangolin CLI"
+                                label: "Mango CLI"
                             },
                             {
                                 value: "olm",
@@ -473,7 +474,7 @@ export default function MachineClientsTable({
 
                     return originalRow.agent && displayedVersion ? (
                         <Badge variant="secondary">
-                            {originalRow.agent + " v" + displayedVersion}
+                            {`${displayAgentName(originalRow.agent)} v${displayedVersion}`}
                         </Badge>
                     ) : (
                         "-"

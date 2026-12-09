@@ -50,7 +50,7 @@ export const WelcomeQuickStart = ({
                         <EmailGreeting>Hi there,</EmailGreeting>
 
                         <EmailText>
-                            Thank you for trying out Pangolin! We're excited to
+                            Thank you for trying out Mango! We're excited to
                             have you on board.
                         </EmailText>
 

@@ -5,22 +5,29 @@ import { useEnvContext } from "@app/hooks/useEnvContext";
 import { useLicenseStatusContext } from "@app/hooks/useLicenseStatusContext";
 import { useTranslations } from "next-intl";
 import { build } from "@server/build";
+import { MANGO_SOURCE_URL } from "@app/lib/brand";
 
-function PoweredByLabel({ brandName }: { brandName: string }) {
+function PoweredByLabel({
+    brandName,
+    href
+}: {
+    brandName: string;
+    href?: string;
+}) {
     const t = useTranslations();
 
     return (
         <div className="text-center mb-2">
             <span className="text-sm text-muted-foreground">
                 {t("poweredBy")}{" "}
-                {brandName === "Pangolin" ? (
+                {href ? (
                     <Link
-                        href="https://pangolin.net/"
+                        href={href}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="underline"
                     >
-                        Pangolin
+                        {brandName}
                     </Link>
                 ) : (
                     brandName
@@ -42,12 +49,18 @@ export default function PoweredByPangolin() {
             return null;
         }
 
+        const brandName = env.branding.appName || "Pangolin";
         return (
             <PoweredByLabel
-                brandName={env.branding.appName || "Pangolin"}
+                brandName={brandName}
+                href={
+                    brandName === "Pangolin"
+                        ? "https://pangolin.net/"
+                        : undefined
+                }
             />
         );
     }
 
-    return <PoweredByLabel brandName="Pangolin" />;
+    return <PoweredByLabel brandName="Mango" href={MANGO_SOURCE_URL} />;
 }

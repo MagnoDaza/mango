@@ -12,6 +12,7 @@ import {
 import { useEnvContext } from "@app/hooks/useEnvContext";
 import { useLicenseStatusContext } from "@app/hooks/useLicenseStatusContext";
 import { useSubscriptionStatusContext } from "@app/hooks/useSubscriptionStatusContext";
+import { MANGO_SOURCE_URL } from "@app/lib/brand";
 import { cn } from "@app/lib/cn";
 import { approvalQueries } from "@app/lib/queries";
 import { build } from "@server/build";
@@ -219,7 +220,7 @@ export function LayoutSidebar({
                             <>
                                 <div className="text-xs text-muted-foreground text-left">
                                     <Link
-                                        href="https://github.com/fosrl/pangolin"
+                                        href={MANGO_SOURCE_URL}
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         className="flex items-center justify-start gap-1"
@@ -228,7 +229,7 @@ export function LayoutSidebar({
                                             ? t("communityEdition")
                                             : build === "enterprise"
                                               ? t("enterpriseEdition")
-                                              : "Pangolin Cloud"}
+                                              : t("pangolinCloud")}
                                     </Link>
                                 </div>
                                 {build === "enterprise" &&
@@ -246,7 +247,7 @@ export function LayoutSidebar({
                                 {env?.app?.version && (
                                     <div className="text-xs text-muted-foreground text-left">
                                         <Link
-                                            href={`https://github.com/fosrl/pangolin/releases/tag/${env.app.version}`}
+                                            href={`${MANGO_SOURCE_URL}/releases/tag/${env.app.version}`}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="flex items-center justify-start gap-1"

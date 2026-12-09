@@ -1,5 +1,6 @@
 "use client";
 
+import { build } from "@server/build";
 import { KeyRound, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -12,31 +13,40 @@ export function ContactSalesBanner() {
             <div className="py-3 px-4">
                 <div className="flex items-center gap-2.5 text-sm text-muted-foreground">
                     <KeyRound className="size-4 shrink-0 text-black-500" />
-                    <span>
-                        {t("contactSalesEnable")}{" "}
-                        <Link
-                            href="https://click.fossorial.io/ep922"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 font-medium text-black-600 underline"
-                        >
-                            {t("contactSalesBookDemo")}
-                            <ExternalLink className="size-3.5 shrink-0" />
-                        </Link>
-                        {" " + t("contactSalesOr") + " "}
-                        <span className="whitespace-nowrap">
+                    {build === "oss" ? (
+                        <span>
+                            {t.rich("ossEnterpriseEditionRequired", {
+                                enterpriseEditionLink: (chunks) => chunks,
+                                bookADemoLink: () => null
+                            })}
+                        </span>
+                    ) : (
+                        <span>
+                            {t("contactSalesEnable")}{" "}
                             <Link
-                                href="https://pangolin.net/contact"
+                                href="https://click.fossorial.io/ep922"
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="inline-flex items-center gap-1 font-medium text-black-600 underline"
                             >
-                                {t("contactSalesContactUs")}
+                                {t("contactSalesBookDemo")}
                                 <ExternalLink className="size-3.5 shrink-0" />
                             </Link>
-                            .
+                            {" " + t("contactSalesOr") + " "}
+                            <span className="whitespace-nowrap">
+                                <Link
+                                    href="https://pangolin.net/contact"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 font-medium text-black-600 underline"
+                                >
+                                    {t("contactSalesContactUs")}
+                                    <ExternalLink className="size-3.5 shrink-0" />
+                                </Link>
+                                .
+                            </span>
                         </span>
-                    </span>
+                    )}
                 </div>
             </div>
         </div>

@@ -9,6 +9,7 @@ import {
     InfoSectionTitle
 } from "@app/components/InfoSection";
 import IdpTypeBadge from "@app/components/IdpTypeBadge";
+import { displayAgentName } from "@app/lib/brand";
 import { getUserDisplayName } from "@app/lib/getUserDisplayName";
 import { useTranslations } from "next-intl";
 
@@ -44,7 +45,7 @@ export default function SiteInfoCard({}: ClientInfoCardProps) {
                         <InfoSection>
                             <InfoSectionTitle>{t("agent")}</InfoSectionTitle>
                             <InfoSectionContent>
-                                {client.agent + " v" + agentVersion}
+                                {`${displayAgentName(client.agent)} v${agentVersion}`}
                             </InfoSectionContent>
                         </InfoSection>
                     ) : null}

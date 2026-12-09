@@ -47,6 +47,7 @@ import {
 } from "@app/components/ui/table";
 import { useMyVirtualApiKeySecret } from "@app/hooks/useMyVirtualApiKeySecret";
 import type { AiConfigBlock } from "@app/lib/aiClientConfig";
+import { MANGO_CLI_RELEASE_URL } from "@app/lib/brand";
 import { cn } from "@app/lib/cn";
 import {
     derivePublicAuthState,
@@ -383,19 +384,19 @@ function LauncherPrivateSshCommandSection({
               {
                   id: "alias",
                   label: t("editInternalResourceDialogAlias"),
-                  displayText: `pangolin ssh ${formatSshTarget(trimmedAlias!)}`
+                  displayText: `mango ssh ${formatSshTarget(trimmedAlias!)}`
               },
               {
                   id: "niceId",
                   label: t("identifier"),
-                  displayText: `pangolin ssh ${formatSshTarget(niceId)}`
+                  displayText: `mango ssh ${formatSshTarget(niceId)}`
               }
           ]
         : [
               {
                   id: "niceId",
                   label: t("identifier"),
-                  displayText: `pangolin ssh ${formatSshTarget(niceId)}`
+                  displayText: `mango ssh ${formatSshTarget(niceId)}`
               }
           ];
 
@@ -666,7 +667,7 @@ function PrivateResourceDetails({
                     <span>
                         {t("resourceLauncherPrivateClientRequired")}{" "}
                         <a
-                            href="https://pangolin.net/downloads"
+                            href={MANGO_CLI_RELEASE_URL}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1 text-primary hover:underline"

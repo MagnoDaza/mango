@@ -41,7 +41,7 @@ export function duplicateIdpUsersError(
         [
             "",
             "================================================================",
-            `Pangolin ${version} cannot upgrade this database yet.`,
+            `Mango ${version} cannot upgrade this database yet.`,
             "",
             "Some identity provider users exist more than once. This version adds a",
             "unique index on (identity provider, username) and can't create it until",
@@ -59,7 +59,7 @@ export function duplicateIdpUsersError(
             "       docker exec -it pangolin pangctl duplicate-users merge --all",
             "     or one at a time:",
             "       docker exec -it pangolin pangctl duplicate-users merge --keep <id> --remove <id>",
-            "  3. Restart Pangolin to run the upgrade again:",
+            "  3. Restart Mango to run the upgrade again:",
             "       docker restart pangolin",
             "",
             "================================================================",

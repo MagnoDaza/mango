@@ -217,7 +217,7 @@ function addressError(
         }
     }
     if (self.has(addressKey(addr))) {
-        return `Local site targets cannot point at Pangolin's own addresses (${addr.toString()})`;
+        return `Local site targets cannot point at Mango's own addresses (${addr.toString()})`;
     }
     return null;
 }
@@ -267,7 +267,7 @@ export async function localSiteTargetError(
 
     for (const reserved of reservedHostnames(options.internalHostname)) {
         if (value === reserved || value.endsWith(`.${reserved}`)) {
-            return `Local site targets cannot point at Pangolin's own services (${reserved})`;
+            return `Local site targets cannot point at Mango's own services (${reserved})`;
         }
     }
 

@@ -162,35 +162,6 @@ func readBool(prompt string, defaultValue bool) bool {
 	return value
 }
 
-func readBoolNoDefault(prompt string) bool {
-	if isNonInteractive() {
-		nonInteractiveDefault(prompt, "false")
-		return false
-	}
-
-	var value bool
-
-	confirm := huh.NewConfirm().
-		Title(prompt).
-		Value(&value).
-		Affirmative("Yes").
-		Negative("No")
-
-	err := runField(confirm)
-	handleAbort(err)
-
-	// Print the answer so it remains visible in terminal history
-	if !isAccessibleMode() {
-		answer := "No"
-		if value {
-			answer = "Yes"
-		}
-		fmt.Printf("%s: %s\n", prompt, answer)
-	}
-
-	return value
-}
-
 func readInt(prompt string, defaultValue int) int {
 	if isNonInteractive() {
 		nonInteractiveDefault(prompt, strconv.Itoa(defaultValue))

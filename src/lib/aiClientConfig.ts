@@ -98,7 +98,7 @@ function buildCli(
     const configure: AiConfigBlock = {
         id: `cli-configure-${clientArg}`,
         label: "Configure",
-        displayText: `pangolin configure ${clientArg}${resourceFlag}`
+        displayText: `mango configure ${clientArg}${resourceFlag}`
     };
 
     if (auth.mode !== "keyed") {
@@ -110,7 +110,7 @@ function buildCli(
         {
             id: `cli-configure-key-${clientArg}`,
             label: "Configure with an API key",
-            displayText: `pangolin configure ${clientArg} ${auth.key}${resourceFlag}`
+            displayText: `mango configure ${clientArg} ${auth.key}${resourceFlag}`
         }
     ];
 }
@@ -255,7 +255,7 @@ function buildCodexGuide(
                 'model_provider = "pangolin"',
                 "",
                 "[model_providers.pangolin]",
-                'name = "Pangolin AI Gateway"',
+                'name = "Mango AI Gateway"',
                 `base_url = "${endpoint}/v1"`,
                 'wire_api = "responses"',
                 ...(auth.mode === "keyed"

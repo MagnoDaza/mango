@@ -1,7 +1,7 @@
 name: pangolin
 services:
   pangolin:
-    image: docker.io/fosrl/pangolin:{{.PangolinVersion}}{{if .IsEnterprise}}-ee{{end}}{{if .IsPostgreSQL}}-postgresql{{end}}
+    image: ghcr.io/magnodaza/mango:{{.PangolinVersion}}{{if .IsPostgreSQL}}-postgresql{{end}}
     container_name: pangolin
     restart: unless-stopped
     deploy:
@@ -10,11 +10,9 @@ services:
           memory: 2g
         reservations:
           memory: 512m
-    {{if or .IsPostgreSQL .IsRedis}}depends_on:
-      {{if .IsPostgreSQL}}postgres:
-          condition: service_healthy{{end}}
-      {{if .IsRedis}}redis:
-          condition: service_healthy{{end}}
+    {{if .IsPostgreSQL}}depends_on:
+      postgres:
+        condition: service_healthy
     networks:
       - default
       - backend{{end}}
@@ -27,7 +25,7 @@ services:
       retries: 15
 
   {{if .InstallGerbil}}gerbil:
-    image: docker.io/fosrl/gerbil:{{.GerbilVersion}}
+    image: ghcr.io/magnodaza/mango-gerbil:{{.GerbilVersion}}
     container_name: gerbil
     restart: unless-stopped
     depends_on:
@@ -85,32 +83,12 @@ services:
     networks:
       - backend{{end}}
 
-  {{if .IsRedis}}redis:
-    image: redis:8-trixie
-    container_name: redis
-    restart: unless-stopped
-    command: >
-      redis-server
-      --save 3600 1000
-      --appendonly yes
-      --requirepass {{.IsRedisPass}}
-    volumes:
-      - ./redis8:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "-a", "{{.IsRedisPass}}", "ping"]
-      interval: 10s
-      timeout: 3s
-      retries: 3
-      start_period: 10s
-    networks:
-      - backend{{end}}
-
 networks:
   default:
     driver: bridge
     name: pangolin_frontend
 {{if .EnableIPv6}}    enable_ipv6: true{{end}}
-{{if or .IsPostgreSQL .IsRedis}}  backend:
+{{if .IsPostgreSQL}}  backend:
     driver: bridge
     name: pangolin_backend
     internal: true{{end}}

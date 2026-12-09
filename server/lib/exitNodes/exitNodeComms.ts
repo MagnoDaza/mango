@@ -83,7 +83,7 @@ export async function sendToExitNode(
         return response.data;
     } catch (error) {
         const message = axios.isAxiosError(error)
-            ? `Error making ${method} request (can Pangolin see Gerbil HTTP API?) for exit node at ${exitNode.reachableAt} (status: ${error.response?.status}): ${error.message}`
+            ? `Error making ${method} request (can Mango see Gerbil HTTP API?) for exit node at ${exitNode.reachableAt} (status: ${error.response?.status}): ${error.message}`
             : `Error making ${method} request for exit node at ${exitNode.reachableAt}: ${error}`;
 
         // The exit node (gerbil) may still be starting up and not yet

@@ -284,7 +284,7 @@ export function S3DestinationCredenza({
                                 </Label>
                                 <Input
                                     id="s3-prefix"
-                                    placeholder="pangolin/logs"
+                                    placeholder="mango/logs"
                                     value={cfg.prefix}
                                     onChange={(e) =>
                                         update({ prefix: e.target.value })

@@ -1,3 +1,8 @@
+import {
+    MANGO_CLI_INSTALL_COMMAND,
+    MANGO_CLI_WINDOWS_INSTALLER_URL
+} from "@app/lib/brand";
+import { build } from "@server/build";
 import { useTranslations } from "next-intl";
 import CopyTextBox from "./CopyTextBox";
 import {
@@ -42,6 +47,9 @@ const PLATFORMS = [
 
 type Platform = (typeof PLATFORMS)[number];
 
+const NEWT_INSTALL_COMMAND =
+    "curl -fsSL https://raw.githubusercontent.com/MagnoDaza/mango-newt/main/get-newt.sh | bash";
+
 export type NewtSiteInstallCommandsProps = {
     id: string;
     secret: string;
@@ -71,11 +79,7 @@ export function NewtSiteInstallCommands({
 
     const acceptClientsFlag = !acceptClients ? " --disable-clients" : "";
     const acceptClientsEnv = !acceptClients
-        ? "\n      - DISABLE_CLIENTS=true"
-        : "";
-    const acceptClientsHelmValue = acceptClients
-        ? ` \\
-      --set newtInstances[0].acceptClients=true`
+        ? '\n      DISABLE_CLIENTS: "true"'
         : "";
 
     const disableSshFlag =
@@ -92,31 +96,31 @@ export function NewtSiteInstallCommands({
             Run: [
                 {
                     title: t("install"),
-                    command: `curl -fsSL https://static.pangolin.net/get-cli.sh | bash`
+                    command: NEWT_INSTALL_COMMAND
                 },
                 {
                     title: t("run"),
-                    command: `${runAsRootPrefix}pangolin up site --id ${id} --secret ${secret} --endpoint ${endpoint}${acceptClientsFlag}${disableSshFlag}`
+                    command: `${runAsRootPrefix}newt --id ${id} --secret ${secret} --endpoint ${endpoint}${acceptClientsFlag}${disableSshFlag}`
                 }
             ],
             "Systemd Service": [
                 {
                     title: t("install"),
-                    command: `curl -fsSL https://static.pangolin.net/get-cli.sh | bash`
+                    command: MANGO_CLI_INSTALL_COMMAND
                 },
                 {
                     title: t("run"),
-                    command: `sudo pangolin service install site --id ${id} --secret ${secret} --endpoint ${endpoint}${acceptClientsFlag}${disableSshFlag}`
+                    command: `sudo mango service install site --id ${id} --secret ${secret} --endpoint ${endpoint}${acceptClientsFlag}${disableSshFlag}`
                 },
                 {
                     title: t("check"),
-                    command: `sudo pangolin service status site`
+                    command: `sudo mango service status site`
                 }
             ],
             "Manual Systemd Service": [
                 {
                     title: t("install"),
-                    command: `curl -fsSL https://static.pangolin.net/get-cli.sh | bash`
+                    command: MANGO_CLI_INSTALL_COMMAND
                 },
                 {
                     title: t("envFile"),
@@ -143,7 +147,7 @@ sudo chmod 600 /etc/pangolin/pangolin-site.env`
                     title: t("serviceFile"),
                     command: `sudo tee /etc/systemd/system/pangolin-site.service > /dev/null << 'EOF'
 [Unit]
-Description=Pangolin Site
+Description=Mango Site
 Wants=network-online.target
 After=network-online.target
 
@@ -152,7 +156,7 @@ Type=simple
 User=root
 Group=root
 EnvironmentFile=/etc/pangolin/pangolin-site.env
-ExecStart=/usr/local/bin/pangolin up site
+ExecStart=/usr/local/bin/mango up site
 Restart=always
 RestartSec=2
 UMask=0077
@@ -174,17 +178,17 @@ sudo systemctl enable --now pangolin-site`
             Run: [
                 {
                     title: t("install"),
-                    command: `curl -fsSL https://static.pangolin.net/get-cli.sh | bash`
+                    command: NEWT_INSTALL_COMMAND.replace(" | bash", " | sh")
                 },
                 {
                     title: t("run"),
-                    command: `${runAsRootPrefix}pangolin up site --id ${id} --secret ${secret} --endpoint ${endpoint}${acceptClientsFlag}${disableSshFlag}`
+                    command: `${runAsRootPrefix}newt --id ${id} --secret ${secret} --endpoint ${endpoint}${acceptClientsFlag}${disableSshFlag}`
                 }
             ],
             "Manual OpenRC Service": [
                 {
                     title: t("install"),
-                    command: `curl -fsSL https://static.pangolin.net/get-cli.sh | bash`
+                    command: MANGO_CLI_INSTALL_COMMAND
                 },
                 {
                     title: t("envFile"),
@@ -211,9 +215,9 @@ sudo chmod 600 /etc/conf.d/pangolin-site`
 #!/sbin/openrc-run
 
 name="pangolin-site"
-description="Pangolin Site"
+description="Mango Site"
 
-command="/usr/local/bin/pangolin"
+command="/usr/local/bin/mango"
 command_args="up site"
 command_background="yes"
 supervisor="supervise-daemon"
@@ -244,25 +248,25 @@ sudo rc-service pangolin-site start`
             Run: [
                 {
                     title: t("install"),
-                    command: `curl -fsSL https://static.pangolin.net/get-cli.sh | bash`
+                    command: NEWT_INSTALL_COMMAND
                 },
                 {
                     title: t("run"),
-                    command: `pangolin up site --id ${id} --secret ${secret} --endpoint ${endpoint}${acceptClientsFlag}`
+                    command: `newt --id ${id} --secret ${secret} --endpoint ${endpoint}${acceptClientsFlag}`
                 }
             ],
             Service: [
                 {
                     title: t("install"),
-                    command: `curl -fsSL https://static.pangolin.net/get-cli.sh | bash`
+                    command: MANGO_CLI_INSTALL_COMMAND
                 },
                 {
                     title: t("run"),
-                    command: `sudo pangolin service install site --id ${id} --secret ${secret} --endpoint ${endpoint}${acceptClientsFlag}${disableSshFlag}`
+                    command: `sudo mango service install site --id ${id} --secret ${secret} --endpoint ${endpoint}${acceptClientsFlag}${disableSshFlag}`
                 },
                 {
                     title: t("check"),
-                    command: `sudo pangolin service status site`
+                    command: `sudo mango service status site`
                 }
             ]
         },
@@ -270,25 +274,25 @@ sudo rc-service pangolin-site start`
             Run: [
                 {
                     title: t("install"),
-                    link: `https://github.com/fosrl/cli/releases/latest/download/pangolin-cli_windows_installer.msi`
+                    link: MANGO_CLI_WINDOWS_INSTALLER_URL
                 },
                 {
                     title: t("run"),
-                    command: `pangolin up site --id ${id} --secret ${secret} --endpoint ${endpoint}${acceptClientsFlag}`
+                    command: `mango up site --id ${id} --secret ${secret} --endpoint ${endpoint}${acceptClientsFlag}`
                 }
             ],
             Service: [
                 {
                     title: t("install"),
-                    link: `https://github.com/fosrl/cli/releases/latest/download/pangolin-cli_windows_installer.msi`
+                    link: MANGO_CLI_WINDOWS_INSTALLER_URL
                 },
                 {
                     title: t("run"),
-                    command: `pangolin service install site --id ${id} --secret ${secret} --endpoint ${endpoint}${acceptClientsFlag}${disableSshFlag}`
+                    command: `mango service install site --id ${id} --secret ${secret} --endpoint ${endpoint}${acceptClientsFlag}${disableSshFlag}`
                 },
                 {
                     title: t("check"),
-                    command: `pangolin service status site`
+                    command: `mango service status site`
                 }
             ]
         },
@@ -296,20 +300,21 @@ sudo rc-service pangolin-site start`
             "Docker Compose": [
                 `services:
   pangolin-site:
-    image: fosrl/pangolin-cli
+    image: ghcr.io/magnodaza/mango-newt
     container_name: pangolin-site
     restart: unless-stopped
     environment:
-      - PANGOLIN_ENDPOINT=${endpoint}
-      - SITE_ID=${id}
-      - SITE_SECRET=${secret}${acceptClientsEnv}`
+      PANGOLIN_ENDPOINT: "${endpoint}"
+      SITE_ID: &site-id "${id}"
+      SITE_SECRET: &site-secret "${secret}"
+      NEWT_ID: *site-id
+      NEWT_SECRET: *site-secret${acceptClientsEnv}`
             ],
             "Docker Run": [
-                `docker run -dit --network host fosrl/pangolin-cli up site --id ${id} --secret ${secret} --endpoint ${endpoint}${acceptClientsFlag}`
+                `docker run -dit --network host ghcr.io/magnodaza/mango-newt --id ${id} --secret ${secret} --endpoint ${endpoint}${acceptClientsFlag}`
             ]
         },
         kubernetes: {
-            // we are leaving this using newt until we change it to use the cli
             "Helm Chart": [
                 `helm repo add fossorial https://charts.fossorial.io`,
                 `helm repo update fossorial`,
@@ -322,9 +327,14 @@ sudo rc-service pangolin-site start`
   --dry-run=client -o yaml | kubectl apply -f -`,
                 `helm upgrade --install newt fossorial/newt \\
   -n newt \\
-  --set newtInstances[0].name="main-tunnel" \\
-  --set newtInstances[0].enabled=true \\
-  --set-string newtInstances[0].auth.existingSecretName="newt-main-tunnel-auth"${acceptClientsHelmValue}`
+  --set global.image.registry=ghcr.io \\
+  --set global.image.repository=magnodaza/mango-newt \\
+  --set-string global.image.tag=latest \\
+  --set 'newtInstances[0].name=main-tunnel' \\
+  --set 'newtInstances[0].enabled=true' \\
+  --set 'newtInstances[0].acceptClients=${acceptClients}' \\
+  --set 'newtInstances[0].disableClients=${!acceptClients}' \\
+  --set-string 'newtInstances[0].auth.existingSecretName=newt-main-tunnel-auth'`
             ]
         },
         advantech: {
@@ -333,15 +343,15 @@ sudo rc-service pangolin-site start`
         podman: {
             "Podman Quadlet": [
                 `[Unit]
-Description=Pangolin Site Container
+Description=Mango Site Container
 
 [Container]
 ContainerName=pangolin-site
-Image=docker.io/fosrl/pangolin-cli
+Image=ghcr.io/magnodaza/mango-newt
 Environment=PANGOLIN_ENDPOINT=${endpoint}
-Environment=SITE_ID=${id}
-Environment=SITE_SECRET=${secret}${!acceptClients ? "\nEnvironment=DISABLE_CLIENTS=true" : ""}
-# Secret=pangolin-secret,type=env,target=SITE_SECRET
+Environment=NEWT_ID=${id}
+Environment=NEWT_SECRET=${secret}${!acceptClients ? "\nEnvironment=DISABLE_CLIENTS=true" : ""}
+# Secret=pangolin-secret,type=env,target=NEWT_SECRET
 
 [Service]
 Restart=always
@@ -350,25 +360,25 @@ Restart=always
 WantedBy=default.target`
             ],
             "Podman Run": [
-                `podman run -dit docker.io/fosrl/pangolin-cli up site --id ${id} --secret ${secret} --endpoint ${endpoint}${acceptClientsFlag}`
+                `podman run -dit ghcr.io/magnodaza/mango-newt --id ${id} --secret ${secret} --endpoint ${endpoint}${acceptClientsFlag}`
             ]
         },
         nixos: {
             Flake: [
-                `${runAsRootPrefix}nix run 'nixpkgs#pangolin-cli' -- up site --id ${id} --secret ${secret} --endpoint ${endpoint}${acceptClientsFlag}${disableSshFlag}`
+                `${runAsRootPrefix}nix run 'github:MagnoDaza/mango-newt' -- --id ${id} --secret ${secret} --endpoint ${endpoint}${acceptClientsFlag}${disableSshFlag}`
             ]
         }
     };
 
     const commands = commandList[platform][architecture];
 
-    const platformOptions: OptionSelectOption<Platform>[] = PLATFORMS.map(
-        (os) => ({
-            value: os,
-            label: getPlatformName(os),
-            icon: getPlatformIcon(os)
-        })
-    );
+    const platformOptions: OptionSelectOption<Platform>[] = PLATFORMS.filter(
+        (os) => build !== "oss" || os !== "kubernetes"
+    ).map((os) => ({
+        value: os,
+        label: getPlatformName(os),
+        icon: getPlatformIcon(os)
+    }));
 
     return (
         <SettingsSection>
@@ -440,7 +450,7 @@ WantedBy=default.target`
                                                     checked as boolean;
                                                 setAllowPangolinSsh(value);
                                             }}
-                                            label="Allow Pangolin SSH"
+                                            label={t("roleAllowSsh")}
                                         />
                                     </div>
                                     <p

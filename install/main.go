@@ -57,11 +57,8 @@ type Config struct {
 	EnableMaxMind             bool
 	Secret                    string
 	TraefikConfigToken        string
-	IsEnterprise              bool
-    IsPostgreSQL              bool
+	IsPostgreSQL              bool
 	IsPostgreSQLPass          string
-    IsRedis                   bool
-	IsRedisPass               string
 }
 
 type SupportedContainer string
@@ -78,8 +75,8 @@ func main() {
 
 	// print a banner about prerequisites - opening port 80, 443, 51820, and 21820 on the VPS and firewall and pointing your domain to the VPS IP with a records. Docs are at http://localhost:3000/Getting%20Started/dns-networking
 
-	fmt.Println("Welcome to the Pangolin installer!")
-	fmt.Println("This installer will help you set up Pangolin on your server.")
+	fmt.Println("Welcome to the Mango installer!")
+	fmt.Println("This installer will help you set up Mango on your server.")
 	fmt.Println("\nPlease make sure you have the following prerequisites:")
 	fmt.Println("- Open TCP ports 80 and 443 and UDP ports 51820 and 21820 on your VPS and firewall.")
 	fmt.Println("\nLets get started!")
@@ -89,7 +86,7 @@ func main() {
 			if err := checkPortsAvailable(p); err != nil {
 				fmt.Fprintln(os.Stderr, err)
 
-				fmt.Printf("Please close any services on ports 80/443 in order to run the installation smoothly. If you already have the Pangolin stack running, shut them down before proceeding.\n")
+				fmt.Printf("Please close any services on ports 80/443 in order to run the installation smoothly. If you already have the Mango stack running, shut it down before proceeding.\n")
 				os.Exit(1)
 			}
 		}
@@ -187,7 +184,7 @@ func main() {
 
 	} else {
 		alreadyInstalled = true
-		fmt.Println("Looks like you already installed Pangolin!")
+		fmt.Println("Looks like you already installed Mango!")
 
 		// Check if MaxMind database exists and offer to update it
 		fmt.Println("\n=== MaxMind Database Update ===")
@@ -221,7 +218,7 @@ func main() {
 		fmt.Println("\n=== CrowdSec Install ===")
 		// check if crowdsec is installed
 		if readBool("Would you like to install CrowdSec?", false) {
-			fmt.Println("This installer constitutes a minimal viable CrowdSec deployment. CrowdSec will add extra complexity to your Pangolin installation and may not work to the best of its abilities out of the box. Users are expected to implement configuration adjustments on their own to achieve the best security posture. Consult the CrowdSec documentation for detailed configuration instructions.")
+			fmt.Println("This installer constitutes a minimal viable CrowdSec deployment. CrowdSec will add extra complexity to your Mango installation and may not work to the best of its abilities out of the box. Users are expected to implement configuration adjustments on their own to achieve the best security posture. Consult the CrowdSec documentation for detailed configuration instructions.")
 
 			// BUG: crowdsec installation will be skipped if the user chooses to install on the first installation.
 			if readBool("Are you willing to manage CrowdSec?", false) {
@@ -340,13 +337,13 @@ func findOrSelectInstallDirectory() string {
 
 	// 1. Check current directory for existing install
 	if hasExistingInstall(cwd) {
-		fmt.Printf("Found existing Pangolin installation in current directory: %s\n", cwd)
+		fmt.Printf("Found existing Mango installation in current directory: %s\n", cwd)
 		return cwd
 	}
 
 	// 2. Check default location (/opt/pangolin) for existing install
 	if cwd != defaultInstallDir && hasExistingInstall(defaultInstallDir) {
-		fmt.Printf("\nFound existing Pangolin installation at: %s\n", defaultInstallDir)
+		fmt.Printf("\nFound existing Mango installation at: %s\n", defaultInstallDir)
 		if readBool(fmt.Sprintf("Would you like to use the existing installation at %s?", defaultInstallDir), true) {
 			return defaultInstallDir
 		}
@@ -354,7 +351,7 @@ func findOrSelectInstallDirectory() string {
 
 	// 3. No existing install found, prompt for installation directory
 	fmt.Println("\n=== Installation Directory ===")
-	fmt.Println("No existing Pangolin installation detected.")
+	fmt.Println("No existing Mango installation detected.")
 
 	installDir := readString("Enter the installation directory", defaultInstallDir)
 
@@ -434,7 +431,7 @@ func changeDirectoryOwnership(dir string) {
 }
 
 func podmanOrDocker() SupportedContainer {
-	inputContainer := stringAnswer("container-type", *containerTypeFlag, "Would you like to run Pangolin as Docker or Podman containers?", "docker")
+	inputContainer := stringAnswer("container-type", *containerTypeFlag, "Would you like to run Mango as Docker or Podman containers?", "docker")
 
 	chosenContainer := Docker
 	if strings.EqualFold(inputContainer, "docker") {
@@ -455,7 +452,7 @@ func podmanOrDocker() SupportedContainer {
 
 		if err := exec.Command("bash", "-c", "cat /etc/sysctl.d/99-podman.conf 2>/dev/null | grep 'net.ipv4.ip_unprivileged_port_start=' || cat /etc/sysctl.conf 2>/dev/null | grep 'net.ipv4.ip_unprivileged_port_start='").Run(); err != nil {
 			fmt.Println("Would you like to configure ports >= 80 as unprivileged ports? This enables podman containers to listen on low-range ports.")
-			fmt.Println("Pangolin will experience startup issues if this is not configured, because it needs to listen on port 80/443 by default.")
+			fmt.Println("Mango will experience startup issues if this is not configured, because it needs to listen on port 80/443 by default.")
 			approved := readBool("The installer is about to execute \"echo 'net.ipv4.ip_unprivileged_port_start=80' > /etc/sysctl.d/99-podman.conf && sysctl --system\". Approve?", true)
 			if approved {
 				if os.Geteuid() != 0 {
@@ -472,7 +469,7 @@ func podmanOrDocker() SupportedContainer {
 					os.Exit(1)
 				}
 			} else {
-				fmt.Println("You need to configure port forwarding or adjust the listening ports before running pangolin.")
+				fmt.Println("You need to configure port forwarding or adjust the listening ports before running Mango.")
 			}
 		} else {
 			fmt.Println("Unprivileged ports have been configured.")
@@ -507,19 +504,7 @@ func collectUserInput() Config {
 	// Basic configuration
 	fmt.Println("\n=== Basic Configuration ===")
 
-	if setFlags["enterprise"] {
-		config.IsEnterprise = *enterpriseFlag
-	} else {
-		config.IsEnterprise = readBoolNoDefault("Do you want to install the Enterprise version of Pangolin? The EE is free for personal use or for businesses making less than 100k USD annually.")
-	}
-    if config.IsEnterprise {
-        if *redisFlag {
-			config.IsRedis = true
-            config.IsRedisPass = passwordAnswer("redis-password", *redisPasswordFlag, "Enter a unique password for the Redis service.")
-        }
-    }
-
-    config.IsPostgreSQL = boolAnswer("postgres", *postgresFlag, "Do you want to use PostgreSQL (not recommended for most users)?", false)
+	config.IsPostgreSQL = boolAnswer("postgres", *postgresFlag, "Do you want to use PostgreSQL (not recommended for most users)?", false)
 	if config.IsPostgreSQL {
 		config.IsPostgreSQLPass = passwordAnswer("postgres-password", *postgresPasswordFlag, "Enter a unique password for the PostgreSQL pangolin user.")
 	}
@@ -529,9 +514,9 @@ func collectUserInput() Config {
 	// Set default dashboard domain after base domain is collected
 	defaultDashboardDomain := ""
 	if config.BaseDomain != "" {
-		defaultDashboardDomain = "pangolin." + config.BaseDomain
+		defaultDashboardDomain = "mango." + config.BaseDomain
 	}
-	config.DashboardDomain = stringAnswer("dashboard-domain", *dashboardDomainFlag, "Enter the domain for the Pangolin dashboard", defaultDashboardDomain)
+	config.DashboardDomain = stringAnswer("dashboard-domain", *dashboardDomainFlag, "Enter the domain for the Mango dashboard", defaultDashboardDomain)
 	config.LetsEncryptEmail = stringAnswer("letsencrypt-email", *letsEncryptEmailFlag, "Enter email for Let's Encrypt certificates", "")
 	config.InstallGerbil = boolAnswer("gerbil", *gerbilFlag, "Do you want to use Gerbil to allow tunneled connections", true)
 
@@ -639,11 +624,9 @@ func createConfigFiles(config Config) error {
 			return fmt.Errorf("failed to create parent directory for %s: %v", path, err)
 		}
 
-		// Create output file. config.yml holds server.secret and any
-		// SMTP/database credentials (privateConfig.yml the Redis password), so keep
-		// them owner-only.
+		// config.yml holds server.secret and any SMTP/database credentials.
 		mode := os.FileMode(0644)
-		if path == "config/config.yml" || path == "config/privateConfig.yml" {
+		if path == "config/config.yml" {
 			mode = 0600
 		}
 		outFile, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, mode)
@@ -709,11 +692,11 @@ func moveFile(src, dst string) error {
 }
 
 func printSetupToken(containerType SupportedContainer, dashboardDomain string) {
-	fmt.Println("Waiting for Pangolin to generate setup token...")
+	fmt.Println("Waiting for Mango to generate setup token...")
 
 	// Wait for Pangolin to be healthy
 	if err := waitForContainer("pangolin", containerType); err != nil {
-		fmt.Println("Warning: Pangolin container did not become healthy in time.")
+		fmt.Println("Warning: Mango container did not become healthy in time.")
 		return
 	}
 
@@ -729,7 +712,7 @@ func printSetupToken(containerType SupportedContainer, dashboardDomain string) {
 	}
 	output, err := cmd.Output()
 	if err != nil {
-		fmt.Println("Warning: Could not fetch Pangolin logs to find setup token.")
+		fmt.Println("Warning: Could not fetch Mango logs to find setup token.")
 		return
 	}
 
@@ -757,7 +740,7 @@ func printSetupToken(containerType SupportedContainer, dashboardDomain string) {
 			}
 		}
 	}
-	fmt.Println("Warning: Could not find a setup token in Pangolin logs.")
+	fmt.Println("Warning: Could not find a setup token in Mango logs.")
 }
 
 func showSetupTokenInstructions(containerType SupportedContainer, dashboardDomain string) {
@@ -773,7 +756,7 @@ func showSetupTokenInstructions(containerType SupportedContainer, dashboardDomai
 	}
 
 	fmt.Println("")
-	fmt.Println("2. Wait for the Pangolin container to start and generate the token")
+	fmt.Println("2. Wait for the Mango container to start and generate the token")
 	fmt.Println("")
 	fmt.Println("3. Check the container logs for the setup token")
 	switch containerType {

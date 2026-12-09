@@ -49,3 +49,27 @@ test("a Newt version check returns 204 when no source is configured", async (t) 
     assert.equal(status.mock.calls[0]?.arguments[0], HttpCode.NO_CONTENT);
     assert.equal(next.mock.callCount(), 0);
 });
+
+test("release asset URLs point at the Mango release repos", async () => {
+    const { releaseAsset } = await import("./newtVersionResponse");
+    assert.equal(
+        releaseAsset(
+            "https://github.com/MagnoDaza/",
+            "newt",
+            "v1.2.3",
+            "linux_amd64"
+        ).downloadUrl.toString(),
+        "https://github.com/MagnoDaza/mango-newt/releases/download/v1.2.3/newt_linux_amd64"
+    );
+    const cli = releaseAsset(
+        "https://github.com/MagnoDaza",
+        "cli",
+        "v1.2.3",
+        "windows_amd64"
+    );
+    assert.equal(cli.binaryName, "mango-cli_windows_amd64.exe");
+    assert.equal(
+        cli.downloadUrl.toString(),
+        "https://github.com/MagnoDaza/mango-cli/releases/download/v1.2.3/mango-cli_windows_amd64.exe"
+    );
+});

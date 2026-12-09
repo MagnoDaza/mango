@@ -23,7 +23,7 @@ export function EmailLetterHead() {
         <div className="px-6 pt-8 pb-2 text-center">
             <Img
                 src={new URL("/logo/word_mark_black.png", dashboardUrl).href}
-                alt="Pangolin Logo"
+                alt="Mango Logo"
                 width="135"
                 height="auto"
                 className="mx-auto"

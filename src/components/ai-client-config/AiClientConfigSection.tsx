@@ -29,7 +29,7 @@ type AiClientConfigSectionProps = {
     className?: string;
     /**
      * The resource's niceId, when known, so the displayed CLI commands can
-     * include `--resource <niceId>` and let `pangolin configure` skip its
+     * include `--resource <niceId>` and let `mango configure` skip its
      * own resource picker.
      */
     resourceNiceId?: string;

@@ -1,4 +1,8 @@
 import { Download, Terminal } from "lucide-react";
+import {
+    MANGO_CLI_INSTALL_COMMAND,
+    MANGO_CLI_WINDOWS_INSTALLER_URL
+} from "@app/lib/brand";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { FaDocker, FaWindows } from "react-icons/fa";
@@ -45,25 +49,25 @@ export function OlmInstallCommands({
             Run: [
                 {
                     title: t("install"),
-                    command: `curl -fsSL https://static.pangolin.net/get-cli.sh | sudo bash`
+                    command: `curl -fsSL https://raw.githubusercontent.com/MagnoDaza/mango-olm/main/get-olm.sh | bash`
                 },
                 {
                     title: t("run"),
-                    command: `sudo pangolin up client --id ${id} --secret ${secret} --endpoint ${endpoint} --attach`
+                    command: `sudo olm --id ${id} --secret ${secret} --endpoint ${endpoint}`
                 }
             ],
             Service: [
                 {
                     title: t("install"),
-                    command: `curl -fsSL https://static.pangolin.net/get-cli.sh | bash`
+                    command: MANGO_CLI_INSTALL_COMMAND
                 },
                 {
                     title: t("run"),
-                    command: `sudo pangolin service install client --id ${id} --secret ${secret} --endpoint ${endpoint}`
+                    command: `sudo mango service install client --id ${id} --secret ${secret} --endpoint ${endpoint}`
                 },
                 {
                     title: t("check"),
-                    command: `sudo pangolin service status client`
+                    command: `sudo mango service status client`
                 }
             ]
         },
@@ -71,7 +75,7 @@ export function OlmInstallCommands({
             "Docker Compose": [
                 `services:
   pangolin-cli:
-    image: fosrl/pangolin-cli
+    image: ghcr.io/magnodaza/mango-olm
     container_name: pangolin-cli
     restart: unless-stopped
     network_mode: host
@@ -80,37 +84,39 @@ export function OlmInstallCommands({
     devices:
       - /dev/net/tun:/dev/net/tun
     environment:
-      - PANGOLIN_ENDPOINT=${endpoint}
-      - CLIENT_ID=${id}
-      - CLIENT_SECRET=${secret}`
+      PANGOLIN_ENDPOINT: "${endpoint}"
+      CLIENT_ID: &client-id "${id}"
+      CLIENT_SECRET: &client-secret "${secret}"
+      OLM_ID: *client-id
+      OLM_SECRET: *client-secret`
             ],
             "Docker Run": [
-                `docker run -dit --network host --cap-add NET_ADMIN --device /dev/net/tun:/dev/net/tun fosrl/pangolin-cli up client --id ${id} --secret ${secret} --endpoint ${endpoint} --attach`
+                `docker run -dit --network host --cap-add NET_ADMIN --device /dev/net/tun:/dev/net/tun ghcr.io/magnodaza/mango-olm --id ${id} --secret ${secret} --endpoint ${endpoint}`
             ]
         },
         windows: {
             Run: [
                 {
                     title: t("install"),
-                    link: `https://github.com/fosrl/cli/releases/latest/download/pangolin-cli_windows_installer.msi`
+                    link: MANGO_CLI_WINDOWS_INSTALLER_URL
                 },
                 {
                     title: t("run"),
-                    command: `pangolin up client --id ${id} --secret ${secret} --endpoint ${endpoint}`
+                    command: `mango up client --id ${id} --secret ${secret} --endpoint ${endpoint}`
                 }
             ],
             Service: [
                 {
                     title: t("install"),
-                    link: `https://github.com/fosrl/cli/releases/latest/download/pangolin-cli_windows_installer.msi`
+                    link: MANGO_CLI_WINDOWS_INSTALLER_URL
                 },
                 {
                     title: t("run"),
-                    command: `pangolin service install client --id ${id} --secret ${secret} --endpoint ${endpoint}`
+                    command: `mango service install client --id ${id} --secret ${secret} --endpoint ${endpoint}`
                 },
                 {
                     title: t("check"),
-                    command: `pangolin service status client`
+                    command: `mango service status client`
                 }
             ]
         }

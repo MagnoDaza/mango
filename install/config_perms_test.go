@@ -13,40 +13,33 @@ func TestCreateConfigFilesProtectsConfigYml(t *testing.T) {
 	cfg := Config{
 		DashboardDomain:  "pangolin.example.com",
 		BaseDomain:       "example.com",
-		IsRedis:          true,
-		IsRedisPass:      "secret",
 		LetsEncryptEmail: "admin@example.com",
 	}
 	if err := createConfigFiles(cfg); err != nil {
 		t.Fatal(err)
 	}
 
-	for _, f := range []string{"config/config.yml", "config/privateConfig.yml"} {
-		info, err := os.Stat(f)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if perm := info.Mode().Perm(); perm&0o077 != 0 {
-			t.Errorf("%s mode = %o, want no group/other access", f, perm)
-		}
+	const path = "config/config.yml"
+	info, err := os.Stat(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if perm := info.Mode().Perm(); perm&0o077 != 0 {
+		t.Errorf("%s mode = %o, want no group/other access", path, perm)
 	}
 
 	// Re-running over an existing world-readable file must tighten it too.
-	for _, f := range []string{"config/config.yml", "config/privateConfig.yml"} {
-		if err := os.Chmod(f, 0o644); err != nil {
-			t.Fatal(err)
-		}
+	if err := os.Chmod(path, 0o644); err != nil {
+		t.Fatal(err)
 	}
 	if err := createConfigFiles(cfg); err != nil {
 		t.Fatal(err)
 	}
-	for _, f := range []string{"config/config.yml", "config/privateConfig.yml"} {
-		info, err := os.Stat(f)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if perm := info.Mode().Perm(); perm&0o077 != 0 {
-			t.Errorf("after re-run %s mode = %o, want no group/other access", f, perm)
-		}
+	info, err = os.Stat(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if perm := info.Mode().Perm(); perm&0o077 != 0 {
+		t.Errorf("after re-run %s mode = %o, want no group/other access", path, perm)
 	}
 }

@@ -184,7 +184,7 @@ function getOpenApiDocumentation() {
             openapi: "3.0.0",
             info: {
                 version: "v1",
-                title: "Pangolin Integration API"
+                title: "Mango Integration API"
             },
             servers: [{ url: "/v1" }],
             tags: openApiTags

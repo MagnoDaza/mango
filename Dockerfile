@@ -1,6 +1,4 @@
-# Mirror of docker.io/library/node, kept in sync by
-# .github/workflows/mirror-node.yml (avoids Docker Hub / ECR pull rate limits)
-ARG NODE_IMAGE=ghcr.io/fosrl/node:24.22.3-slim
+ARG NODE_IMAGE=docker.io/library/node:24.22.3-slim
 
 FROM ${NODE_IMAGE} AS base
 
@@ -73,15 +71,15 @@ ARG CREATED=""
 ARG LICENSE="AGPL-3.0"
 
 # Derive title and description based on BUILD type
-ARG IMAGE_TITLE="Pangolin"
+ARG IMAGE_TITLE="Mango"
 ARG IMAGE_DESCRIPTION="Identity-aware VPN and proxy for remote access to anything, anywhere"
 
 # OCI Image Labels
 # https://github.com/opencontainers/image-spec/blob/main/annotations.md
-LABEL org.opencontainers.image.source="https://github.com/fosrl/pangolin" \
-      org.opencontainers.image.url="https://github.com/fosrl/pangolin" \
+LABEL org.opencontainers.image.source="https://github.com/MagnoDaza/mango" \
+      org.opencontainers.image.url="https://github.com/MagnoDaza/mango" \
       org.opencontainers.image.documentation="https://docs.pangolin.net" \
-      org.opencontainers.image.vendor="Fossorial" \
+      org.opencontainers.image.vendor="Mango" \
       org.opencontainers.image.licenses="${LICENSE}" \
       org.opencontainers.image.title="${IMAGE_TITLE}" \
       org.opencontainers.image.description="${IMAGE_DESCRIPTION}" \

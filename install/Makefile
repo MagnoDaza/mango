@@ -1,19 +1,16 @@
 all: go-build-release
 
-# Build with version injection via ldflags
-# Versions can be passed via: make go-build-release PANGOLIN_VERSION=x.x.x GERBIL_VERSION=x.x.x BADGER_VERSION=x.x.x
-# Or fetched automatically if not provided (requires curl and jq)
-
-PANGOLIN_VERSION ?= $(shell curl -s https://api.github.com/repos/fosrl/pangolin/tags | jq -r '.[0].name')
-GERBIL_VERSION ?= $(shell curl -s https://api.github.com/repos/fosrl/gerbil/tags | jq -r '.[0].name')
-BADGER_VERSION ?= $(shell curl -s https://api.github.com/repos/fosrl/badger/tags | jq -r '.[0].name')
+# Supply PANGOLIN_VERSION, GERBIL_VERSION and BADGER_VERSION via make or the environment.
 
 LDFLAGS = -X main.pangolinVersion=$(PANGOLIN_VERSION) \
           -X main.gerbilVersion=$(GERBIL_VERSION) \
           -X main.badgerVersion=$(BADGER_VERSION)
 
 go-build-release:
-	@echo "Building with versions - Pangolin: $(PANGOLIN_VERSION), Gerbil: $(GERBIL_VERSION), Badger: $(BADGER_VERSION)"
+	@test -n "$(PANGOLIN_VERSION)" && test -n "$(GERBIL_VERSION)" && test -n "$(BADGER_VERSION)" || { \
+		echo "PANGOLIN_VERSION, GERBIL_VERSION and BADGER_VERSION are required." >&2; exit 1; \
+	}
+	@echo "Building with versions - Mango: $(PANGOLIN_VERSION), Gerbil: $(GERBIL_VERSION), Badger: $(BADGER_VERSION)"
 	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags "$(LDFLAGS)" -o bin/installer_linux_amd64
 	CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -ldflags "$(LDFLAGS)" -o bin/installer_linux_arm64
 

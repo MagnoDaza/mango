@@ -13,6 +13,23 @@ export type GetNewtVersionResponse = {
     sha256: string;
 };
 
+// Asset and repo names published by the MagnoDaza/mango-{newt,cli} release workflows.
+export function releaseAsset(
+    downloadBaseUrl: string,
+    agentName: "newt" | "cli",
+    version: string,
+    platform: string
+) {
+    const binaryPrefix = agentName === "cli" ? "mango-cli" : "newt";
+    const binaryName = platform.includes("windows")
+        ? `${binaryPrefix}_${platform}.exe`
+        : `${binaryPrefix}_${platform}`;
+    const downloadUrl = new URL(downloadBaseUrl);
+    const basePath = downloadUrl.pathname.replace(/\/+$/, "");
+    downloadUrl.pathname = `${basePath}/mango-${agentName}/releases/download/${encodeURIComponent(version)}/${encodeURIComponent(binaryName)}`;
+    return { binaryName, downloadUrl };
+}
+
 export async function sendNewtVersion(
     res: Response,
     next: NextFunction,
@@ -62,14 +79,12 @@ export async function sendNewtVersion(
     }
 
     const latestVersion = releaseInfo.version;
-    const binaryPrefix = agentName === "cli" ? "pangolin-cli" : "newt";
-    const binaryName = platform.includes("windows")
-        ? `${binaryPrefix}_${platform}.exe`
-        : `${binaryPrefix}_${platform}`;
-
-    const downloadUrl = new URL(source.download_base_url);
-    const basePath = downloadUrl.pathname.replace(/\/+$/, "");
-    downloadUrl.pathname = `${basePath}/${agentName}/releases/download/${encodeURIComponent(latestVersion)}/${encodeURIComponent(binaryName)}`;
+    const { binaryName, downloadUrl } = releaseAsset(
+        source.download_base_url,
+        agentName,
+        latestVersion,
+        platform
+    );
 
     const sha256 = releaseInfo.assetDigests[binaryName] ?? "";
     if (!sha256) {

@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Get installer - Cross-platform installation script
-# Usage: curl -fsSL https://raw.githubusercontent.com/fosrl/installer/refs/heads/main/get-installer.sh | bash
+# Usage: curl -fsSL https://raw.githubusercontent.com/MagnoDaza/mango/plataforma/install/get-installer.sh | bash
 
 set -e
 
@@ -12,7 +12,7 @@ YELLOW='\033[1;33m'
 NC='\033[0m' # No Color
 
 # GitHub repository info
-REPO="fosrl/pangolin"
+REPO="MagnoDaza/mango"
 GITHUB_API_URL="https://api.github.com/repos/${REPO}/releases/latest"
 
 # Function to print colored output
@@ -53,9 +53,6 @@ get_latest_version() {
         print_error "Could not parse version from GitHub API response" >&2
         exit 1
     fi
-    
-    # Remove 'v' prefix if present
-    version=$(echo "$version" | sed 's/^v//')
     
     echo "$version"
 }
@@ -147,12 +144,12 @@ verify_installation() {
 
 # Main installation process
 main() {
-    print_status "Installing latest version of installer..."
+    print_status "Installing the latest Mango installer..."
     
     # Get latest version
     print_status "Fetching latest version from GitHub..."
     VERSION=$(get_latest_version)
-    print_status "Latest version: v${VERSION}"
+    print_status "Latest version: ${VERSION}"
     
     # Set base URL with the fetched version
     BASE_URL="https://github.com/${REPO}/releases/download/${VERSION}"

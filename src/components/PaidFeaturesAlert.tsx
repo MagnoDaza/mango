@@ -177,7 +177,10 @@ export function PaidFeaturesAlert({ tiers }: Props) {
                                 {t.rich("ossEnterpriseEditionRequired", {
                                     enterpriseEditionLink:
                                         enterpriseDocsLinkRenderer,
-                                    bookADemoLink: bookADemoLinkRenderer
+                                    bookADemoLink:
+                                        build === "oss"
+                                            ? () => null
+                                            : bookADemoLinkRenderer
                                 })}
                             </span>
                         </div>
