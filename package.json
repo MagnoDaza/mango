@@ -43,8 +43,8 @@
         "test:integration": "tsx --test --test-concurrency=1 --test-force-exit --import ./test/setup.ts \"server/**/*.itest.ts\""
     },
     "dependencies": {
-        "@devolutions/iron-remote-desktop": "https://static.pangolin.net/packages/devolutions-iron-remote-desktop-0.0.3.tgz",
-        "@devolutions/iron-remote-desktop-rdp": "https://static.pangolin.net/packages/devolutions-iron-remote-desktop-rdp-0.0.4.tgz",
+        "@devolutions/iron-remote-desktop": "0.12.1",
+        "@devolutions/iron-remote-desktop-rdp": "0.8.0",
         "@asteasolutions/zod-to-openapi": "9.1.0",
         "@aws-sdk/client-s3": "3.1180.0",
         "@headlessui/react": "2.2.10",

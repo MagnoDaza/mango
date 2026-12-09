@@ -19,11 +19,11 @@ import type {
     UserInteraction,
     IronError,
     FileTransferProvider
-} from "@devolutions/iron-remote-desktop/dist";
+} from "@devolutions/iron-remote-desktop";
 import type {
     RdpFileTransferProvider,
     FileInfo
-} from "@devolutions/iron-remote-desktop-rdp/dist";
+} from "@devolutions/iron-remote-desktop-rdp";
 import { GetBrowserTargetResponse } from "@server/routers/browserGatewayTarget";
 import {
     Card,
@@ -248,8 +248,8 @@ export default function RdpClient({
         let cancelled = false;
         (async () => {
             const [coreMod, rdpMod] = await Promise.all([
-                import("@devolutions/iron-remote-desktop/dist"),
-                import("@devolutions/iron-remote-desktop-rdp/dist")
+                import("@devolutions/iron-remote-desktop"),
+                import("@devolutions/iron-remote-desktop-rdp")
             ]);
             if (cancelled) return;
 
