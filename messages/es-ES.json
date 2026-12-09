@@ -86,6 +86,7 @@
     "close": "Cerrar",
     "siteErrorCreate": "Error al crear el sitio",
     "siteErrorCreateKeyPair": "Por defecto no se encuentra el par de claves o el sitio",
+    "siteWireGuardKeyGenerationError": "No se pudieron generar las claves de WireGuard",
     "siteErrorCreateDefaults": "Sitio por defecto no encontrado",
     "method": "Método",
     "toggle": "Cambiar",

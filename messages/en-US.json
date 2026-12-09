@@ -86,6 +86,7 @@
     "close": "Close",
     "siteErrorCreate": "Error creating site",
     "siteErrorCreateKeyPair": "Key pair or site defaults not found",
+    "siteWireGuardKeyGenerationError": "Could not generate WireGuard keys",
     "siteErrorCreateDefaults": "Site defaults not found",
     "method": "Method",
     "toggle": "Toggle",

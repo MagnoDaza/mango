@@ -18,7 +18,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { PickSiteDefaultsResponse } from "@server/routers/site";
 import { useSiteContext } from "@app/hooks/useSiteContext";
-import { generateKeypair } from "../wireguardConfig";
+import { generateKeypair } from "@app/lib/wireguardKeys";
 import ConfirmDeleteDialog from "@app/components/ConfirmDeleteDialog";
 import {
     InfoSection,
@@ -99,7 +99,7 @@ export default function CredentialsPage() {
             let generatedWgConfig = "";
 
             if (site?.type === "wireguard") {
-                const generatedKeypair = generateKeypair();
+                const generatedKeypair = await generateKeypair();
                 generatedPublicKey = generatedKeypair.publicKey;
                 setPublicKey(generatedPublicKey);
 
@@ -113,7 +113,7 @@ export default function CredentialsPage() {
                     // generate config with the fetched data
                     generatedWgConfig = generateWireGuardConfig(
                         generatedKeypair.privateKey,
-                        generatedKeypair.publicKey,
+                        data.publicKey,
                         data.subnet,
                         data.address,
                         data.endpoint,

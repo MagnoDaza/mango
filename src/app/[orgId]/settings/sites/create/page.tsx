@@ -38,7 +38,7 @@ import {
     InfoSectionTitle
 } from "@app/components/InfoSection";
 import { Alert, AlertDescription, AlertTitle } from "@app/components/ui/alert";
-import { generateKeypair } from "../[niceId]/wireguardConfig";
+import { generateKeypair } from "@app/lib/wireguardKeys";
 import { createApiClient, formatAxiosError } from "@app/lib/api";
 import { generateWireGuardConfig } from "@app/lib/wireguard";
 import { useEnvContext } from "@app/hooks/useEnvContext";
@@ -103,6 +103,8 @@ export default function Page() {
     const { orgId } = useParams();
     const router = useRouter();
     const t = useTranslations();
+    const wireGuardEnabled =
+        !env.flags.disableBasicWireguardSites && build !== "saas";
 
     const createSiteFormSchema = z
         .object({
@@ -156,16 +158,16 @@ export default function Page() {
             description: t("siteNewtTunnelDescription"),
             disabled: true
         },
-        ...(env.flags.disableBasicWireguardSites || build == "saas"
-            ? []
-            : [
+        ...(wireGuardEnabled
+            ? [
                   {
                       id: "wireguard" as SiteType,
                       title: t("siteWg"),
                       description: t("siteWgDescription"),
                       disabled: true
                   }
-              ]),
+              ]
+            : []),
         ...(env.flags.disableLocalSites
             ? []
             : [
@@ -309,14 +311,6 @@ export default function Page() {
         const load = async () => {
             setLoadingPage(true);
 
-            const generatedKeypair = generateKeypair();
-
-            const privateKey = generatedKeypair.privateKey;
-            const publicKey = generatedKeypair.publicKey;
-
-            setPrivateKey(privateKey);
-            setPublicKey(publicKey);
-
             await api
                 .get(`/org/${orgId}/pick-site-defaults`)
                 .catch((e) => {
@@ -325,7 +319,7 @@ export default function Page() {
                         form.setValue("method", "local");
                     }
                 })
-                .then((res) => {
+                .then(async (res) => {
                     if (res && res.status === 200) {
                         const data = res.data.data;
 
@@ -341,21 +335,40 @@ export default function Page() {
                         setNewtEndpoint(newtEndpoint);
                         setClientAddress(clientAddress);
 
-                        const wgConfig = generateWireGuardConfig(
-                            privateKey,
-                            data.publicKey,
-                            data.subnet,
-                            data.address,
-                            data.endpoint,
-                            data.listenPort
-                        );
-                        setWgConfig(wgConfig);
+                        const generatedKeypair = wireGuardEnabled
+                            ? await generateKeypair().catch(() => {
+                                  toast({
+                                      variant: "destructive",
+                                      title: t(
+                                          "siteWireGuardKeyGenerationError"
+                                      )
+                                  });
+                                  return null;
+                              })
+                            : null;
+                        if (generatedKeypair) {
+                            const { privateKey, publicKey } = generatedKeypair;
+                            setPrivateKey(privateKey);
+                            setPublicKey(publicKey);
+                            setWgConfig(
+                                generateWireGuardConfig(
+                                    privateKey,
+                                    data.publicKey,
+                                    data.subnet,
+                                    data.address,
+                                    data.endpoint,
+                                    data.listenPort
+                                )
+                            );
+                        }
 
-                        setTunnelTypes((prev: any) => {
-                            return prev.map((item: any) => {
-                                return { ...item, disabled: false };
-                            });
-                        });
+                        setTunnelTypes((prev) =>
+                            prev.map((item) => ({
+                                ...item,
+                                disabled:
+                                    item.id === "wireguard" && !generatedKeypair
+                            }))
+                        );
                     }
                 });
 
