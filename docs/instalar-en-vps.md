@@ -29,7 +29,13 @@ curl -fsSL https://raw.githubusercontent.com/MagnoDaza/mango/main/install/get-in
 ./installer
 ```
 
-El instalador pregunta el dominio base (`example.com`), el del panel (`mango.example.com`) y un correo para Let's Encrypt. Contesta que sí a instalar Gerbil: es el servidor WireGuard que reciben los túneles. Al terminar muestra un token de configuración.
+El instalador pregunta la carpeta (por defecto `/opt/pangolin`), el dominio base (`example.com`), el del panel (`mango.example.com`) y un correo para Let's Encrypt. Contesta que sí a usar Gerbil: es el servidor WireGuard que reciben los túneles. Al final ofrece instalar Docker si falta y arrancar los contenedores.
+
+Cuando el contenedor `pangolin` esté en marcha, saca el token de configuración de sus logs:
+
+```sh
+docker logs pangolin 2>&1 | grep -A2 "SETUP TOKEN"
+```
 
 Abre `https://mango.example.com/auth/initial-setup`, pega el token y crea la cuenta de administrador.
 

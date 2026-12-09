@@ -101,7 +101,8 @@ install_installer() {
     local binary_name="installer_${platform}"
     
     local download_url="${BASE_URL}/${binary_name}"
-    local temp_file="/tmp/installer"
+    local temp_file
+    temp_file=$(mktemp)
     local final_path="${install_dir}/installer"
     
     print_status "Downloading installer from ${download_url}"
