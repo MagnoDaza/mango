@@ -17,6 +17,8 @@ export class TokenError extends Error {
 
 const algorithms: Algorithm[] = ["RS256", "ES256"];
 const jwksTtlMs = 10 * 60 * 1000;
+// Unknown kids come from the token, so an attacker controls them: limit the refetches they cause
+const forcedRefetchCooldownMs = 30 * 1000;
 const claimsSchema = z.object({
     sub: z.string().min(1),
     aud: z.union([z.string().min(1), z.array(z.string().min(1)).min(1)]),
@@ -66,6 +68,7 @@ export function createTokenVerifier({
     const discoveryUrl = `${issuer.replace(/\/$/, "")}/.well-known/openid-configuration`;
     let cached: { keys: SigningKeys; expiresAt: number } | undefined;
     let pending: Promise<SigningKeys> | undefined;
+    let lastForcedRefetch = -Infinity;
 
     async function readJson(url: string) {
         try {
@@ -76,9 +79,11 @@ export function createTokenVerifier({
     }
 
     async function refreshKeys(): Promise<SigningKeys> {
-        const { jwks_uri } = discoverySchema.parse(
+        const discovery = discoverySchema.safeParse(
             await readJson(discoveryUrl)
         );
+        if (!discovery.success) throw new TokenError(503);
+        const { jwks_uri } = discovery.data;
         const url = new URL(jwks_uri);
         if (
             url.protocol !== "https:" &&
@@ -91,7 +96,9 @@ export function createTokenVerifier({
             throw new TokenError(401);
         }
 
-        const { keys } = jwksSchema.parse(await readJson(jwks_uri));
+        const jwks = jwksSchema.safeParse(await readJson(jwks_uri));
+        if (!jwks.success) throw new TokenError(503);
+        const { keys } = jwks.data;
         cached = { keys, expiresAt: now() + jwksTtlMs };
         return keys;
     }
@@ -129,11 +136,16 @@ export function createTokenVerifier({
 
             const findKey = (keys: SigningKeys) =>
                 keys.find((key) => key.kid === kid);
-            const keys =
-                cached && cached.expiresAt > now()
-                    ? cached.keys
-                    : await loadKeys();
-            const key = findKey(keys) ?? findKey(await loadKeys());
+            const fresh = cached && cached.expiresAt > now();
+            let key = findKey(fresh ? cached!.keys : await loadKeys());
+            if (
+                !key &&
+                fresh &&
+                now() - lastForcedRefetch >= forcedRefetchCooldownMs
+            ) {
+                lastForcedRefetch = now();
+                key = findKey(await loadKeys());
+            }
             if (
                 !key ||
                 (key.use && key.use !== "sig") ||

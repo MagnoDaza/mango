@@ -93,7 +93,7 @@ test("rejects token signed with unknown key", async () => {
         name: TokenError.name,
         status: 401
     });
-    assert.equal(urls.filter((url) => url === jwksUrl).length, 2);
+    assert.equal(urls.filter((url) => url === jwksUrl).length, 1);
 });
 
 test("reloads JWKS on unknown kid", async () => {
@@ -166,4 +166,29 @@ test("reuses JWKS for ten minutes", async () => {
     time += 1;
     await verify(token);
     assert.equal(urls.filter((url) => url === jwksUrl).length, 2);
+});
+
+test("unknown kids cannot force a JWKS refetch on every request", async () => {
+    let clock = now;
+    const { urls, verify } = setup(() => [k1.jwk], () => clock);
+    await verify(sign());
+    const before = urls.length;
+    for (let i = 0; i < 5; i++) {
+        await assert.rejects(verify(sign({}, k2)), { status: 401 });
+    }
+    // one refetch allowed, then cooldown
+    assert.equal(urls.length, before + 2);
+    clock += 60 * 1000;
+    await assert.rejects(verify(sign({}, k2)), { status: 401 });
+    assert.equal(urls.length, before + 4);
+});
+
+test("returns 503 when the issuer answers with something that is not a JWKS", async () => {
+    const verify = createTokenVerifier({
+        issuer,
+        allowedClients: [client],
+        now: () => now,
+        fetchJson: async () => undefined
+    });
+    await assert.rejects(verify(sign()), { status: 503 });
 });
