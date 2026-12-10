@@ -1,5 +1,6 @@
 import { Router } from "express";
 import config from "@server/lib/config";
+import { mangoDirectory } from "@server/mango/directory/handler";
 import * as site from "./site";
 import * as org from "./org";
 import * as resource from "./resource";
@@ -78,6 +79,7 @@ export const unauthenticated = Router();
 unauthenticated.get("/", (_, res) => {
     res.status(HttpCode.OK).json({ message: "Healthy" });
 });
+unauthenticated.get("/mango/directory", mangoDirectory);
 
 // Authenticated Root routes
 export const authenticated = Router();
