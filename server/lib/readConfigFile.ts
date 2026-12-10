@@ -533,7 +533,42 @@ export const configSchema = z
                     .int()
                     .default(DEFAULT_OFFLINE_THRESHOLDS.remoteExitNodeMs)
             })
-            .prefault({})
+            .prefault({}),
+        mango_directory: z
+            .object({
+                issuer: z
+                    .url()
+                    .refine(
+                        (issuer) =>
+                            issuer.startsWith("https://") ||
+                            (issuer.startsWith("http://") &&
+                                URL.parse(issuer)?.hostname.endsWith(
+                                    ".localhost"
+                                )),
+                        "Issuer must use HTTPS (HTTP is allowed for .localhost)"
+                    ),
+                idp_id: z.number().int().positive(),
+                allowed_clients: z.array(z.string().min(1)).min(1),
+                services: z
+                    .record(
+                        z.string(),
+                        z.object({
+                            local_url: z
+                                .url({ protocol: /^https?$/ })
+                                .optional(),
+                            android_package: z.string().optional()
+                        })
+                    )
+                    .transform((services) =>
+                        Object.fromEntries(
+                            Object.entries(services).map(([host, service]) => [
+                                host.toLowerCase(),
+                                service
+                            ])
+                        )
+                    )
+            })
+            .optional()
     })
     .refine(
         (data) => {
