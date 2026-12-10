@@ -19,3 +19,5 @@ Consulta [LICENSE](LICENSE) y [NOTICE](NOTICE) para conocer los términos de lic
 ## Instalar en un VPS
 
 Sigue la guía [docs/instalar-en-vps.md](docs/instalar-en-vps.md).
+
+Para iniciar sesión una sola vez con Pocket ID y dar a las apps la lista de servicios, sigue [docs/cuenta-unica.md](docs/cuenta-unica.md).
