@@ -20,6 +20,16 @@ test("mango_directory is optional", () => {
     assert.equal(configSchema.parse(minimalConfig).mango_directory, undefined);
 });
 
+test("mango_directory defaults services to an empty object", () => {
+    const { issuer, idp_id, allowed_clients } = directoryConfig;
+    const parsed = configSchema.parse({
+        ...minimalConfig,
+        mango_directory: { issuer, idp_id, allowed_clients }
+    });
+
+    assert.deepEqual(parsed.mango_directory?.services, {});
+});
+
 test("mango_directory parses services", () => {
     const service = {
         local_url: "http://192.168.1.2:8096",
@@ -69,6 +79,27 @@ test("mango_directory requires https issuer and at least one client", () => {
         "http://id.localhost"
     );
 });
+
+for (const [component, issuer] of Object.entries({
+    userinfo: "https://user:password@id.example.test",
+    "empty userinfo": "https://@id.example.test",
+    "query string": "https://id.example.test?mode=oidc",
+    "empty query string": "https://id.example.test?",
+    fragment: "https://id.example.test#oidc",
+    "empty fragment": "https://id.example.test#",
+    "query string on .localhost": "http://id.localhost?mode=oidc"
+})) {
+    test(`mango_directory rejects an issuer with ${component}`, () => {
+        assert.throws(
+            () =>
+                configSchema.parse({
+                    ...minimalConfig,
+                    mango_directory: { ...directoryConfig, issuer }
+                }),
+            /issuer/
+        );
+    });
+}
 
 test("mango_directory app_client_id must be an allowed client", () => {
     const parse = (app_client_id: string) =>

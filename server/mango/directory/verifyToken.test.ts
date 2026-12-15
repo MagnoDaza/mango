@@ -45,7 +45,7 @@ function setup(getKeys = () => [k1.jwk], clock = () => now) {
         now: clock,
         fetchJson: async (url) => {
             urls.push(url);
-            if (url === discoveryUrl) return { jwks_uri: jwksUrl };
+            if (url === discoveryUrl) return { issuer, jwks_uri: jwksUrl };
             assert.equal(url, jwksUrl);
             return { keys: getKeys() };
         }
@@ -70,6 +70,30 @@ test("rejects wrong issuer", async () => {
         status: 401
     });
 });
+
+for (const [description, discovery] of [
+    ["a missing issuer", { jwks_uri: jwksUrl }],
+    ["a mismatched issuer", { issuer: `${issuer}/`, jwks_uri: jwksUrl }]
+] as const) {
+    test(`rejects discovery with ${description} before fetching JWKS`, async () => {
+        const urls: string[] = [];
+        const verify = createTokenVerifier({
+            issuer,
+            allowedClients: [client],
+            now: () => now,
+            fetchJson: async (url) => {
+                urls.push(url);
+                return url === discoveryUrl ? discovery : { keys: [k1.jwk] };
+            }
+        });
+
+        await assert.rejects(verify(sign()), {
+            name: TokenError.name,
+            status: 503
+        });
+        assert.deepEqual(urls, [discoveryUrl]);
+    });
+}
 
 test("rejects expired token", async () => {
     const { verify } = setup();
@@ -104,6 +128,34 @@ test("reloads JWKS on unknown kid", async () => {
 
     assert.equal((await verify(sign({}, k2))).sub, claims.sub);
     assert.equal(urls.filter((url) => url === jwksUrl).length, 2);
+});
+
+for (const [description, keys] of [
+    ["empty", []],
+    ["unimportable", [{ kty: "RSA", kid: k2.jwk.kid }]],
+    ["non-signing", [{ ...k2.jwk, use: "enc" }]]
+] as const) {
+    test(`returns 503 and keeps cached signing keys when refreshed JWKS is ${description}`, async () => {
+        let currentKeys = [k1.jwk];
+        const { urls, verify } = setup(() => currentKeys);
+        const token = sign();
+        await verify(token);
+        currentKeys = [...keys];
+
+        await assert.rejects(verify(sign({}, k2)), {
+            name: TokenError.name,
+            status: 503
+        });
+        const fetchCount = urls.length;
+        assert.equal((await verify(token)).sub, claims.sub);
+        assert.equal(urls.length, fetchCount);
+    });
+}
+
+test("uses valid signing keys alongside keys that fail to import", async () => {
+    const { verify } = setup(() => [{ kty: "RSA", kid: k1.jwk.kid }, k1.jwk]);
+
+    assert.equal((await verify(sign())).sub, claims.sub);
 });
 
 test("returns 503 when issuer unreachable and retries next time", async () => {

@@ -22,7 +22,8 @@ import { TokenError } from "./verifyToken";
 
 const issuer = "https://id.example.test";
 const client = "mango-inicio";
-const sub = testId("sub");
+const mixedCaseSub = testId("MixedCase");
+const sub = mixedCaseSub.toLowerCase();
 const userId = testId("user");
 const otherUserId = testId("user");
 const idpIds: number[] = [];
@@ -127,6 +128,10 @@ test("findMangoUser matches users.idpId and users.username = sub", async () => {
         userId: otherUserId
     });
     assert.equal(await findMangoUser(idpIds[0], userId), null);
+});
+
+test("findMangoUser matches a mixed-case subject to the web login username", async () => {
+    assert.deepEqual(await findMangoUser(idpIds[0], mixedCaseSub), { userId });
 });
 
 test("returns directory for a linked user", async () => {

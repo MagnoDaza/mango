@@ -1,4 +1,4 @@
-import { createPublicKey } from "node:crypto";
+import { createPublicKey, type KeyObject } from "node:crypto";
 import jwt, { type Algorithm } from "jsonwebtoken";
 import { z } from "zod";
 
@@ -26,7 +26,7 @@ const claimsSchema = z.object({
     exp: z.number(),
     type: z.string().optional()
 });
-const discoverySchema = z.object({ jwks_uri: z.url() });
+const discoverySchema = z.object({ issuer: z.string(), jwks_uri: z.url() });
 const jwksSchema = z.object({
     keys: z.array(
         z.looseObject({
@@ -37,7 +37,7 @@ const jwksSchema = z.object({
         })
     )
 });
-type SigningKeys = z.infer<typeof jwksSchema>["keys"];
+type SigningKey = { kid: string; alg: Algorithm; publicKey: KeyObject };
 
 async function fetchJsonWithTimeout(url: string): Promise<unknown> {
     const response = await fetch(url, {
@@ -66,8 +66,8 @@ export function createTokenVerifier({
     now?: () => number;
 }): (token: string) => Promise<TokenClaims> {
     const discoveryUrl = `${issuer.replace(/\/$/, "")}/.well-known/openid-configuration`;
-    let cached: { keys: SigningKeys; expiresAt: number } | undefined;
-    let pending: Promise<SigningKeys> | undefined;
+    let cached: { keys: SigningKey[]; expiresAt: number } | undefined;
+    let pending: Promise<SigningKey[]> | undefined;
     let lastForcedRefetch = -Infinity;
 
     async function readJson(url: string) {
@@ -78,11 +78,13 @@ export function createTokenVerifier({
         }
     }
 
-    async function refreshKeys(): Promise<SigningKeys> {
+    async function refreshKeys(): Promise<SigningKey[]> {
         const discovery = discoverySchema.safeParse(
             await readJson(discoveryUrl)
         );
-        if (!discovery.success) throw new TokenError(503);
+        if (!discovery.success || discovery.data.issuer !== issuer) {
+            throw new TokenError(503);
+        }
         const { jwks_uri } = discovery.data;
         const url = new URL(jwks_uri);
         if (
@@ -98,12 +100,39 @@ export function createTokenVerifier({
 
         const jwks = jwksSchema.safeParse(await readJson(jwks_uri));
         if (!jwks.success) throw new TokenError(503);
-        const { keys } = jwks.data;
+        const keys: SigningKey[] = [];
+        for (const jwk of jwks.data.keys) {
+            const { kid, use } = jwk;
+            const alg =
+                jwk.kty === "RSA"
+                    ? "RS256"
+                    : jwk.kty === "EC" && jwk.crv === "P-256"
+                      ? "ES256"
+                      : undefined;
+            if (
+                !kid ||
+                (use && use !== "sig") ||
+                !alg ||
+                (jwk.alg && jwk.alg !== alg)
+            ) {
+                continue;
+            }
+            try {
+                keys.push({
+                    kid,
+                    alg,
+                    publicKey: createPublicKey({ key: jwk, format: "jwk" })
+                });
+            } catch {
+                // Other keys in the set may still be usable.
+            }
+        }
+        if (keys.length === 0) throw new TokenError(503);
         cached = { keys, expiresAt: now() + jwksTtlMs };
         return keys;
     }
 
-    function loadKeys(): Promise<SigningKeys> {
+    function loadKeys(): Promise<SigningKey[]> {
         pending ??= refreshKeys().finally(() => {
             pending = undefined;
         });
@@ -134,7 +163,7 @@ export function createTokenVerifier({
                 throw new TokenError(401);
             }
 
-            const findKey = (keys: SigningKeys) =>
+            const findKey = (keys: SigningKey[]) =>
                 keys.find((key) => key.kid === kid);
             const fresh = cached && cached.expiresAt > now();
             let key = findKey(fresh ? cached!.keys : await loadKeys());
@@ -146,15 +175,11 @@ export function createTokenVerifier({
                 lastForcedRefetch = now();
                 key = findKey(await loadKeys());
             }
-            if (
-                !key ||
-                (key.use && key.use !== "sig") ||
-                (key.alg && key.alg !== alg)
-            ) {
+            if (!key || key.alg !== alg) {
                 throw new TokenError(401);
             }
 
-            jwt.verify(token, createPublicKey({ key, format: "jwk" }), {
+            jwt.verify(token, key.publicKey, {
                 algorithms,
                 issuer,
                 audience,

@@ -1,6 +1,6 @@
 # Cuenta única y directorio de servicios
 
-Con esta guía, tus usuarios inician sesión una vez con **Pocket ID** y las apps que usan el directorio de Mango (como «Mango Inicio» para Android) saben qué servicios tienen y en qué dirección, local o pública.
+Con esta guía, tus usuarios inician sesión una vez con **Pocket ID** y las apps que usan el directorio de Mango (como «Servicios Mango» para Android) saben qué servicios tienen y en qué dirección, local o pública.
 
 Necesitas Mango ya instalado ([instalar-en-vps.md](instalar-en-vps.md)). En los ejemplos el dominio es `example.com`.
 
@@ -45,14 +45,14 @@ Publica `id.example.com` hacia `http://pocket-id:1411`. Puedes hacerlo como recu
 
 ## 3. Registrar las apps
 
-Por cada app que use el directorio (por ejemplo «Mango Inicio»), crea en Pocket ID un cliente:
+Por cada app que use el directorio (por ejemplo «Servicios Mango»), crea en Pocket ID un cliente:
 
 - marcado como **público**, con **PKCE**;
 - con la URL de retorno que indique la app.
 
 Copia su *Client ID*.
 
-Para «Mango Inicio», la URL de retorno es `com.magnodaza.mango.inicio:/oauth2redirect`.
+Para «Servicios Mango», la URL de retorno es `com.magnodaza.mango.services:/oauth2redirect`.
 
 ## 4. Activar el directorio
 
@@ -63,8 +63,8 @@ mango_directory:
   issuer: https://id.example.com
   idp_id: 1                      # número del proveedor Pocket ID en Mango
   allowed_clients:
-    - "<client id de Mango Inicio>"
-  app_client_id: "<client id de Mango Inicio>"   # opcional: así la app solo pide la dirección de Mango
+    - "<client id de Servicios Mango>"
+  app_client_id: "<client id de Servicios Mango>"   # opcional: así la app solo pide la dirección de Mango
   services:                       # opcional, por dominio de recurso
     jellyfin.example.com:
       local_url: http://192.168.1.2:8096

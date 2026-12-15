@@ -25,7 +25,9 @@ export async function findMangoUser(
     const [user] = await db
         .select({ userId: users.userId })
         .from(users)
-        .where(and(eq(users.idpId, idpId), eq(users.username, sub)))
+        .where(
+            and(eq(users.idpId, idpId), eq(users.username, sub.toLowerCase()))
+        )
         .limit(1);
     return user ?? null;
 }

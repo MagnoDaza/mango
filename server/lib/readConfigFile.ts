@@ -546,7 +546,16 @@ export const configSchema = z
                                     ".localhost"
                                 )),
                         "Issuer must use HTTPS (HTTP is allowed for .localhost)"
-                    ),
+                    )
+                    .refine((issuer) => {
+                        // URL parsing can discard empty userinfo, query and fragment delimiters.
+                        const [, authority] = issuer
+                            .replace(/[\t\r\n]/g, "")
+                            .split(/[/\\]+/, 2);
+                        return (
+                            !authority?.includes("@") && !/[?#]/.test(issuer)
+                        );
+                    }, "Issuer must not include userinfo, a query string, or a fragment"),
                 idp_id: z.number().int().positive(),
                 allowed_clients: z.array(z.string().min(1)).min(1),
                 app_client_id: z.string().min(1).optional(),
@@ -568,6 +577,7 @@ export const configSchema = z
                             ])
                         )
                     )
+                    .default({})
             })
             .refine(
                 (d) =>
