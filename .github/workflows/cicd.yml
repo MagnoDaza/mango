@@ -68,7 +68,7 @@ jobs:
       - name: Build installer binaries
         working-directory: install
         env:
-          GERBIL_VERSION: ${{ vars.GERBIL_VERSION || 'v1.6.0' }}
+          GERBIL_VERSION: ${{ vars.GERBIL_VERSION || 'v1.6.1' }}
           BADGER_VERSION: ${{ vars.BADGER_VERSION || 'v1.8.0' }}
         run: make go-build-release PANGOLIN_VERSION="${GITHUB_REF_NAME#v}"
 

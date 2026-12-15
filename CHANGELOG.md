@@ -2,7 +2,9 @@
 
 Qué cambia en cada versión del panel y de sus agentes. «Del original» son mejoras que llegan de Pangolin Community Edition, el proyecto del que deriva Mango. «De Mango» son cambios nuestros.
 
-## Sin publicar
+## v1.28.4-mango.2 · 2026-12-15
+
+Basada en Pangolin 1.28.3.
 
 **De Mango**
 
