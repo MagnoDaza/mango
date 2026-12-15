@@ -1,5 +1,6 @@
 "use client";
 
+import { build } from "@server/build";
 import React from "react";
 import { Button } from "@app/components/ui/button";
 import { ShieldCheck, ArrowRight } from "lucide-react";
@@ -9,6 +10,7 @@ import DismissableBanner from "./DismissableBanner";
 
 export const ApprovalsBanner = () => {
     const t = useTranslations();
+    if (build === "oss") return null;
 
     return (
         <DismissableBanner

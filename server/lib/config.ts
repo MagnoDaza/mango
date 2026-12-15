@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { build } from "@server/build";
 import { APP_VERSION } from "@server/lib/consts";
 import { configSchema, readConfigFile } from "./readConfigFile";
 import { fromError } from "zod-validation-error";
@@ -102,10 +103,12 @@ export class Config {
             process.env.MAXMIND_ASN_PATH = parsedConfig.server.maxmind_asn_path;
         }
 
-        process.env.DISABLE_ENTERPRISE_FEATURES = parsedConfig.flags
-            ?.disable_enterprise_features
-            ? "true"
-            : "false";
+        // The oss build has no enterprise code, so those screens would always be locked.
+        process.env.DISABLE_ENTERPRISE_FEATURES =
+            build === "oss" ||
+            parsedConfig.flags?.disable_enterprise_features
+                ? "true"
+                : "false";
 
         process.env.FLAGS_DISABLE_VIRTUAL_API_KEYS_UI = parsedConfig.flags
             ?.disable_virtual_api_keys_ui

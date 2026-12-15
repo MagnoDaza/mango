@@ -373,7 +373,7 @@ WantedBy=default.target`
     const commands = commandList[platform][architecture];
 
     const platformOptions: OptionSelectOption<Platform>[] = PLATFORMS.filter(
-        (os) => build !== "oss" || os !== "kubernetes"
+        (os) => build !== "oss" || (os !== "kubernetes" && os !== "advantech")
     ).map((os) => ({
         value: os,
         label: getPlatformName(os),
@@ -466,7 +466,7 @@ WantedBy=default.target`
 
                 <div className="pt-4">
                     <p className="font-semibold mb-3">{t("commands")}</p>
-                    {platform === "kubernetes" && (
+                    {build !== "oss" && platform === "kubernetes" && (
                         <p className="text-sm text-muted-foreground mb-3">
                             {t.rich("siteInstallKubernetesDocsDescription", {
                                 docsLink: (chunks) => (
@@ -483,7 +483,7 @@ WantedBy=default.target`
                             })}
                         </p>
                     )}
-                    {platform === "advantech" && (
+                    {build !== "oss" && platform === "advantech" && (
                         <p className="text-sm text-muted-foreground mb-3">
                             {t.rich("siteInstallAdvantechDocsDescription", {
                                 docsLink: (chunks) => (

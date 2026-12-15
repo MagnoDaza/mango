@@ -506,7 +506,7 @@ func collectUserInput() Config {
 
 	config.IsPostgreSQL = boolAnswer("postgres", *postgresFlag, "Do you want to use PostgreSQL (not recommended for most users)?", false)
 	if config.IsPostgreSQL {
-		config.IsPostgreSQLPass = passwordAnswer("postgres-password", *postgresPasswordFlag, "Enter a unique password for the PostgreSQL pangolin user.")
+		config.IsPostgreSQLPass = passwordAnswer("postgres-password", *postgresPasswordFlag, "Enter a unique password for Mango's PostgreSQL user.")
 	}
 
 	config.BaseDomain = stringAnswer("base-domain", *baseDomainFlag, "Enter your base domain (no subdomain e.g. example.com)", "")

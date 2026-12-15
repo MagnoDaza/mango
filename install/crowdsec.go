@@ -228,7 +228,7 @@ func setupTraefikLogRotate(installDir string) {
 	if os.Geteuid() != 0 {
 		fmt.Println("\n[logrotate] Skipping automatic logrotate setup: not running as root.")
 		fmt.Println("[logrotate] To prevent unbounded growth of the Traefik access log used by CrowdSec,")
-		fmt.Println("[logrotate] create the file /etc/logrotate.d/pangolin-traefik manually with:")
+		fmt.Printf("[logrotate] create the file %s manually with:\n", logrotateFile)
 		printLogrotateConfig(logPath)
 		return
 	}
@@ -258,7 +258,7 @@ func setupTraefikLogRotate(installDir string) {
 		return
 	}
 
-	fmt.Printf("[logrotate] Wrote logrotate config to %s\n", logrotateFile)
+	fmt.Println("[logrotate] Wrote Traefik logrotate config.")
 	fmt.Println("[logrotate] Traefik access logs will be rotated daily, keeping 7 compressed copies.")
 }
 

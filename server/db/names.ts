@@ -13,6 +13,7 @@ import { randomInt } from "crypto";
 import { exitNodes, sites } from "@server/db";
 import { eq, and } from "drizzle-orm";
 import { __DIRNAME } from "@server/lib/consts";
+import { build } from "@server/build";
 
 // Load the names from the names.json file
 const dev = process.env.ENVIRONMENT !== "prod";
@@ -23,6 +24,12 @@ if (!dev) {
     file = join("server/db/names.json");
 }
 export const names = JSON.parse(readFileSync(file, "utf-8"));
+const animals =
+    build === "oss"
+        ? names.animals.filter(
+              (animal: string) => !/\bpangolin\b/i.test(animal)
+          )
+        : names.animals;
 
 // Load iOS and Mac model mappings
 let iosModelsFile: string;
@@ -256,7 +263,7 @@ export function generateName(): string {
     const name = (
         names.descriptors[randomInt(names.descriptors.length)] +
         "-" +
-        names.animals[randomInt(names.animals.length)]
+        animals[randomInt(animals.length)]
     )
         .toLowerCase()
         .replace(/\s/g, "-");

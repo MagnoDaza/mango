@@ -1,5 +1,6 @@
 "use client";
 
+import { mangoDocsUrl } from "@app/lib/brand";
 import { useQuery } from "@tanstack/react-query";
 import { domainQueries } from "@app/lib/queries";
 import { GetDomainResponse } from "@server/routers/domain/getDomain";
@@ -75,7 +76,7 @@ export default function DomainSetupClient({
                             </SettingsSectionDescription>
                         </div>
                         <Link
-                            href="https://docs.pangolin.net/manage/domains"
+                            href={mangoDocsUrl("dominios")}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="hidden sm:block shrink-0"

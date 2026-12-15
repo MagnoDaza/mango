@@ -1,3 +1,4 @@
+import { mangoDocsUrl } from "@app/lib/brand";
 import { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import {
@@ -31,7 +32,7 @@ export default async function MaintenanceScreen() {
                     <p>{message}</p>
                     <p className="text-sm text-muted-foreground">{steps}</p>
                     <a
-                        href="https://docs.pangolin.net/manage/dns-cache"
+                        href={mangoDocsUrl("cache-dns")}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-sm text-primary hover:underline inline-flex items-center gap-1"

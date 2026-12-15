@@ -49,7 +49,7 @@ func parseFlags() {
 
 	enterpriseFlag = flag.Bool("enterprise", false, "Legacy option. Mango provides Community Edition only.")
 	postgresFlag = flag.Bool("postgres", false, "Use PostgreSQL instead of SQLite")
-	postgresPasswordFlag = flag.String("postgres-password", "", "Password for the PostgreSQL pangolin user")
+	postgresPasswordFlag = flag.String("postgres-password", "", "Password for Mango's PostgreSQL user")
 	baseDomainFlag = flag.String("base-domain", "", "Base domain without subdomain (e.g. example.com)")
 	dashboardDomainFlag = flag.String("dashboard-domain", "", "Domain for the Mango dashboard (default mango.<base-domain>)")
 	letsEncryptEmailFlag = flag.String("letsencrypt-email", "", "Email for Let's Encrypt certificates")

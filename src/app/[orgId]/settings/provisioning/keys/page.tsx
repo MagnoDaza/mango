@@ -1,3 +1,4 @@
+import { build } from "@server/build";
 import { internal } from "@app/lib/api";
 import { authCookieHeader } from "@app/lib/api/cookies";
 import { AxiosResponse } from "axios";
@@ -63,20 +64,22 @@ export default async function ProvisioningKeysPage(
                 titleIcon={<Plug className="w-5 h-5 text-primary" />}
                 description={t("provisioningKeysBannerDescription")}
             >
-                <Link
-                    href="https://docs.pangolin.net/manage/sites/install-site"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                >
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        className="gap-2 hover:bg-primary/10 hover:border-primary/50 transition-colors"
+                {build !== "oss" && (
+                    <Link
+                        href="https://docs.pangolin.net/manage/sites/install-site"
+                        target="_blank"
+                        rel="noopener noreferrer"
                     >
-                        {t("provisioningKeysBannerButtonText")}
-                        <ArrowRight className="w-4 h-4" />
-                    </Button>
-                </Link>
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            className="gap-2 hover:bg-primary/10 hover:border-primary/50 transition-colors"
+                        >
+                            {t("provisioningKeysBannerButtonText")}
+                            <ArrowRight className="w-4 h-4" />
+                        </Button>
+                    </Link>
+                )}
             </DismissableBanner>
 
             <PaidFeaturesAlert

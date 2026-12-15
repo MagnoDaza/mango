@@ -1,5 +1,6 @@
 "use client";
 
+import { mangoDocsUrl } from "@app/lib/brand";
 import { Button } from "@app/components/ui/button";
 import { Input } from "@app/components/ui/input";
 import { Label } from "@app/components/ui/label";
@@ -96,7 +97,7 @@ export function OrgSelectionForm() {
                             <p className="text-sm text-muted-foreground">
                                 {t("orgAuthWhatsThis")}{" "}
                                 <Link
-                                    href="https://docs.pangolin.net/manage/organizations/org-id"
+                                    href={mangoDocsUrl("id-organizacion")}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="underline inline-flex items-center gap-1"

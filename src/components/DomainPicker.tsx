@@ -778,7 +778,7 @@ export default function DomainPicker({
                     />
                 )}
 
-            {requiresPaywall && !hideFreeDomain && (
+            {build !== "oss" && requiresPaywall && !hideFreeDomain && (
                 <Card className="mt-3 border-black-500/30 bg-linear-to-br from-black-500/10 via-background to-background overflow-hidden">
                     <CardContent className="py-3 px-4">
                         <div className="flex items-center gap-2.5 text-sm text-muted-foreground">
@@ -916,7 +916,8 @@ export default function DomainPicker({
                     )}
                 </div>
             )}
-            {selectedBaseDomain?.domainType === "wildcard" &&
+            {build !== "oss" &&
+                selectedBaseDomain?.domainType === "wildcard" &&
                 isWildcardSubdomain(subdomainInput) && (
                     <p className="text-sm text-muted-foreground">
                         {t("domainPickerWildcardCertWarning")}{" "}

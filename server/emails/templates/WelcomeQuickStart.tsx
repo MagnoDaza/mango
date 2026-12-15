@@ -1,5 +1,7 @@
 import React from "react";
 import { Body, Head, Html, Preview, Tailwind } from "@react-email/components";
+import { build } from "@server/build";
+import { mangoDocsUrl } from "@app/lib/brand";
 import { themeColors } from "./lib/theme";
 import {
     EmailContainer,
@@ -88,7 +90,11 @@ export const WelcomeQuickStart = ({
                                     To learn how to use Newt, including more
                                     installation methods, visit the{" "}
                                     <a
-                                        href="https://docs.pangolin.net/manage/sites/install-site"
+                                        href={
+                                            build === "oss"
+                                                ? mangoDocsUrl("instalar-sitio")
+                                                : "https://docs.pangolin.net/manage/sites/install-site"
+                                        }
                                         className="underline"
                                     >
                                         docs
@@ -98,25 +104,30 @@ export const WelcomeQuickStart = ({
                             </div>
                         </EmailSection>
 
-                        <EmailInfoSection
-                            title="Your Demo Resource"
-                            items={[
-                                { label: "Method", value: resourceMethod },
-                                { label: "Hostname", value: resourceHostname },
-                                { label: "Port", value: resourcePort },
-                                {
-                                    label: "Resource URL",
-                                    value: (
-                                        <a
-                                            href={resourceUrl}
-                                            className="underline text-blue-600"
-                                        >
-                                            {resourceUrl}
-                                        </a>
-                                    )
-                                }
-                            ]}
-                        />
+                        {build !== "oss" && (
+                            <EmailInfoSection
+                                title="Your Demo Resource"
+                                items={[
+                                    { label: "Method", value: resourceMethod },
+                                    {
+                                        label: "Hostname",
+                                        value: resourceHostname
+                                    },
+                                    { label: "Port", value: resourcePort },
+                                    {
+                                        label: "Resource URL",
+                                        value: (
+                                            <a
+                                                href={resourceUrl}
+                                                className="underline text-blue-600"
+                                            >
+                                                {resourceUrl}
+                                            </a>
+                                        )
+                                    }
+                                ]}
+                            />
+                        )}
 
                         <EmailFooter>
                             <EmailSignature />

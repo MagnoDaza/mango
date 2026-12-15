@@ -2,6 +2,7 @@ import fs from "fs";
 import * as yaml from "js-yaml";
 import { configFilePath1, configFilePath2 } from "./consts";
 import { z } from "zod";
+import { mangoDocsUrl } from "@app/lib/brand";
 import stoi from "./stoi";
 import { getEnvOrYaml, readEnvOrFile } from "./getEnvOrYaml";
 import { getRunMode } from "./runMode";
@@ -668,7 +669,7 @@ export function readConfigFile() {
 
     if (!environment) {
         throw new Error(
-            "No configuration file found. Please create one. https://docs.pangolin.net/self-host/advanced/config-file"
+            `No configuration file found. Please create one. ${mangoDocsUrl("configuracion")}`
         );
     }
 

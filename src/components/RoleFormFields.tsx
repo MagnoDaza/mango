@@ -1,5 +1,6 @@
 "use client";
 
+import { build } from "@server/build";
 import {
     FormControl,
     FormDescription,
@@ -206,15 +207,17 @@ export function RoleClientSettingsDescription() {
     return (
         <>
             {t("accessRoleClientSettingsDescription")}{" "}
-            <a
-                href={ROLE_CLIENT_SETTINGS_DOCS_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary hover:underline inline-flex items-center gap-1"
-            >
-                {t("learnMore")}
-                <ExternalLink className="size-3.5 shrink-0" />
-            </a>
+            {build !== "oss" && (
+                <a
+                    href={ROLE_CLIENT_SETTINGS_DOCS_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-primary hover:underline inline-flex items-center gap-1"
+                >
+                    {t("learnMore")}
+                    <ExternalLink className="size-3.5 shrink-0" />
+                </a>
+            )}
         </>
     );
 }

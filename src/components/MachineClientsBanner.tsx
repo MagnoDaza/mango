@@ -1,5 +1,6 @@
 "use client";
 
+import { mangoDocsUrl } from "@app/lib/brand";
 import React from "react";
 import { Button } from "@app/components/ui/button";
 import { Server, Terminal, Container } from "lucide-react";
@@ -23,7 +24,7 @@ export const MachineClientsBanner = ({ orgId }: MachineClientsBannerProps) => {
             description={t("machineClientsBannerDescription")}
         >
             <Link
-                href="https://docs.pangolin.net/manage/clients/platforms/cli"
+                href={mangoDocsUrl("cli")}
                 target="_blank"
                 rel="noopener noreferrer"
             >
@@ -37,7 +38,7 @@ export const MachineClientsBanner = ({ orgId }: MachineClientsBannerProps) => {
                 </Button>
             </Link>
             <Link
-                href="https://docs.pangolin.net/manage/clients/platforms/cli#docker-pangolin-cli"
+                href={mangoDocsUrl("cli-docker")}
                 target="_blank"
                 rel="noopener noreferrer"
             >

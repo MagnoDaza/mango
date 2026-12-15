@@ -1,5 +1,5 @@
-# To see all available options, please visit the docs:
-# https://docs.pangolin.net/
+# Mango configuration guide:
+# https://github.com/MagnoDaza/mango/blob/main/docs/ayuda.md#configuracion
 
 gerbil:
     start_port: 51820

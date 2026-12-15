@@ -40,27 +40,31 @@ export function IdpGlobalModeBanner() {
         <Alert className="mb-6">
             <Info className="h-4 w-4" />
             <AlertDescription>
-                {paidUserForOrgOidc
-                    ? t.rich("idpGlobalModeBanner", {
-                          adminPanelLink: adminPanelLinkRenderer,
-                          configDocsLink: (chunks) => (
-                              <Link
-                                  href="https://docs.pangolin.net/manage/identity-providers/add-an-idp#organization-identity-providers"
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="font-medium underline"
-                              >
-                                  {chunks}
-                              </Link>
-                          )
+                {build === "oss"
+                    ? t.rich("idpGlobalModeBannerOss", {
+                          adminPanelLink: adminPanelLinkRenderer
                       })
-                    : enterpriseUnlicensed
-                      ? t.rich("idpGlobalModeBannerLicenseRequired", {
-                            adminPanelLink: adminPanelLinkRenderer
+                    : paidUserForOrgOidc
+                      ? t.rich("idpGlobalModeBanner", {
+                            adminPanelLink: adminPanelLinkRenderer,
+                            configDocsLink: (chunks) => (
+                                <Link
+                                    href="https://docs.pangolin.net/manage/identity-providers/add-an-idp#organization-identity-providers"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="font-medium underline"
+                                >
+                                    {chunks}
+                                </Link>
+                            )
                         })
-                      : t.rich("idpGlobalModeBannerUpgradeRequired", {
-                            adminPanelLink: adminPanelLinkRenderer
-                        })}
+                      : enterpriseUnlicensed
+                        ? t.rich("idpGlobalModeBannerLicenseRequired", {
+                              adminPanelLink: adminPanelLinkRenderer
+                          })
+                        : t.rich("idpGlobalModeBannerUpgradeRequired", {
+                              adminPanelLink: adminPanelLinkRenderer
+                          })}
             </AlertDescription>
         </Alert>
     );

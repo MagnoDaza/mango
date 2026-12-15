@@ -1,5 +1,6 @@
 "use client";
 
+import { mangoDocsUrl } from "@app/lib/brand";
 import React from "react";
 import { Button } from "@app/components/ui/button";
 import { Plug, ArrowRight } from "lucide-react";
@@ -19,7 +20,7 @@ export const SitesBanner = () => {
             description={t("sitesBannerDescription")}
         >
             <Link
-                href="https://docs.pangolin.net/manage/sites/install-site"
+                href={mangoDocsUrl("instalar-sitio")}
                 target="_blank"
                 rel="noopener noreferrer"
             >

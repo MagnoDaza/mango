@@ -1,10 +1,10 @@
 "use client";
 
+import { mangoDocsUrl } from "@app/lib/brand";
 import { ExternalLink } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-const AUTO_PROVISION_DOCS_URL =
-    "https://docs.pangolin.net/manage/identity-providers/auto-provisioning";
+const AUTO_PROVISION_DOCS_URL = mangoDocsUrl("aprovisionamiento");
 
 type IdpAutoProvisionUsersDescriptionProps = {
     className?: string;

@@ -252,9 +252,9 @@ function buildCodexGuide(
         "~/.codex/config.toml",
         () =>
             [
-                'model_provider = "pangolin"',
+                'model_provider = "mango"',
                 "",
-                "[model_providers.pangolin]",
+                "[model_providers.mango]",
                 'name = "Mango AI Gateway"',
                 `base_url = "${endpoint}/v1"`,
                 'wire_api = "responses"',

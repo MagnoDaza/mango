@@ -1,5 +1,5 @@
-# To see all available options, please visit the docs:
-# https://docs.pangolin.net/
+# Mango configuration guide:
+# https://github.com/MagnoDaza/mango/blob/main/docs/ayuda.md#configuracion
 
 gerbil:
     start_port: 51820
@@ -13,8 +13,8 @@ app:
 # The feed returns JSON with a data object keyed by newt and/or cli. Example:
 # {"data":{"newt":{"autoUpdate":{"version":"v1.0.0","assetDigests":{"newt_linux_amd64":"<sha256 hex>"}}}}}
 # Use the same autoUpdate shape for cli, keyed by the CLI asset filename.
-# Downloads use <download_base_url>/<newt|cli>/releases/download/<version>/<asset>.
-# Assets are newt_<platform> or pangolin-cli_<platform>, with .exe on Windows.
+# Downloads use <download_base_url>/mango-<newt|cli>/releases/download/<version>/<asset>.
+# Assets are newt_<platform> or mango-cli_<platform>, with .exe on Windows.
 # versions:
 #     upstream_url: "https://updates.example.com/versions"
 #     download_base_url: "https://updates.example.com"

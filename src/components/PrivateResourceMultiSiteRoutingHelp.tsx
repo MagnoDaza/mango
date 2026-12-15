@@ -1,5 +1,6 @@
 "use client";
 
+import { mangoDocsUrl } from "@app/lib/brand";
 import { ExternalLink } from "lucide-react";
 import { useTranslations } from "next-intl";
 
@@ -10,7 +11,7 @@ export function PrivateResourceMultiSiteRoutingHelp() {
         <p className="text-sm text-muted-foreground mt-2">
             {t("internalResourceFormMultiSiteRoutingHelp")}{" "}
             <a
-                href="https://docs.pangolin.net/manage/resources/private/multi-site-routing"
+                href={mangoDocsUrl("rutas-multisitio")}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-primary hover:underline inline-flex items-center gap-1"

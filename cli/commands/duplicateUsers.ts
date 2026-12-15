@@ -11,7 +11,7 @@ import {
 /**
  * Identity provider users that exist more than once (same IdP and username).
  * 1.28.0 won't upgrade the database until they're merged. Works on a database
- * whose 1.28.0 migration failed: fix it, then restart Pangolin.
+ * whose 1.28.0 migration failed: fix it, then restart Mango.
  */
 
 function printSets(sets: DuplicateUserSet[]) {
@@ -163,7 +163,7 @@ const merge: CommandModule<{}, MergeArgs> = {
             summaries.forEach((s) => printSummary(s, dryRun));
             if (!dryRun) {
                 console.log(
-                    "\nDone. If Pangolin's 1.28.0 upgrade stopped because of these users, restart Pangolin to run it again."
+                    "\nDone. If Mango's 1.28.0 upgrade stopped because of these users, restart Mango to run it again."
                 );
             }
             process.exit(0);

@@ -148,7 +148,10 @@ export default function IdpUserIdentityFields<
                         {mode === "lookup"
                             ? t("idpUserIdLookupDescription")
                             : t("idpUserIdNoLookupDescription")}{" "}
-                        <LearnMoreLink href="/manage/identity-providers/manual-provisioning#add-a-user" />
+                        <LearnMoreLink
+                            href="/manage/identity-providers/manual-provisioning#add-a-user"
+                            mangoAnchor="usuario-idp"
+                        />
                     </p>
                     <FormMessage />
                 </FormItem>

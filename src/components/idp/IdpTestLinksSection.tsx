@@ -302,7 +302,10 @@ export default function IdpTestLinksSection({
                 </SettingsSectionTitle>
                 <SettingsSectionDescription>
                     {t("idpTestLinksDescription")}{" "}
-                    <LearnMoreLink href="/manage/identity-providers/testing#test-links" />
+                    <LearnMoreLink
+                        href="/manage/identity-providers/testing#test-links"
+                        mangoAnchor="pruebas-idp"
+                    />
                 </SettingsSectionDescription>
             </SettingsSectionHeader>
             <SettingsSectionBody>

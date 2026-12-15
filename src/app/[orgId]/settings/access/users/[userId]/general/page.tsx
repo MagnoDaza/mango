@@ -262,7 +262,10 @@ export default function GeneralPage() {
                                                         {t(
                                                             "autoManagedDescription"
                                                         )}{" "}
-                                                        <LearnMoreLink href="/manage/identity-providers/manual-provisioning#the-auto-managed-setting" />
+                                                        <LearnMoreLink
+                                                            href="/manage/identity-providers/manual-provisioning#the-auto-managed-setting"
+                                                            mangoAnchor="usuario-idp-gestionado"
+                                                        />
                                                     </p>
                                                 </div>
                                             </FormItem>

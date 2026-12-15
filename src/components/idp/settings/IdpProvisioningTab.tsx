@@ -107,7 +107,10 @@ export default function IdpProvisioningTab() {
 function useSyncPaused(): "plan" | "license" | undefined {
     const { idp, orgId } = useIdpContext();
     const { isPaidUser, hasEnterpriseLicense } = usePaidStatus();
-    if (!(idp.idp.apiIntegrationEnabled && idp.idp.directorySyncEnabled)) {
+    if (
+        build === "oss" ||
+        !(idp.idp.apiIntegrationEnabled && idp.idp.directorySyncEnabled)
+    ) {
         return undefined;
     }
     if (orgId) {
@@ -652,7 +655,10 @@ function GlobalProvisioning() {
                     </SettingsSectionTitle>
                     <SettingsSectionDescription>
                         {t("idpUserProvisioningDescription")}{" "}
-                        <LearnMoreLink href="/manage/identity-providers/add-an-idp#how-users-get-into-an-organization" />
+                        <LearnMoreLink
+                            href="/manage/identity-providers/add-an-idp#how-users-get-into-an-organization"
+                            mangoAnchor="aprovisionamiento"
+                        />
                     </SettingsSectionDescription>
                 </SettingsSectionHeader>
                 <SettingsSectionBody>

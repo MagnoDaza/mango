@@ -1,5 +1,7 @@
 "use client";
 
+import { build } from "@server/build";
+import { mangoDocsUrl } from "@app/lib/brand";
 import UptimeAlertSection from "@app/components/UptimeAlertSection";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -234,7 +236,9 @@ export default function GeneralPage() {
                                                                 chunks
                                                             ) => (
                                                                 <a
-                                                                    href="https://docs.pangolin.net/manage/sites/configure-site#docker-socket-integration"
+                                                                    href={mangoDocsUrl(
+                                                                        "integracion-docker"
+                                                                    )}
                                                                     target="_blank"
                                                                     rel="noopener noreferrer"
                                                                     className="text-primary hover:underline inline-flex items-center gap-1"
@@ -319,15 +323,20 @@ export default function GeneralPage() {
                                                             {t(
                                                                 "siteAutoUpdateDescription"
                                                             )}{" "}
-                                                            <a
-                                                                href="https://docs.pangolin.net/manage/sites/auto-update"
-                                                                target="_blank"
-                                                                rel="noopener noreferrer"
-                                                                className="text-primary hover:underline inline-flex items-center gap-1"
-                                                            >
-                                                                {t("learnMore")}
-                                                                <ExternalLink className="size-3.5 shrink-0" />
-                                                            </a>
+                                                            {build !==
+                                                                "oss" && (
+                                                                <a
+                                                                    href="https://docs.pangolin.net/manage/sites/auto-update"
+                                                                    target="_blank"
+                                                                    rel="noopener noreferrer"
+                                                                    className="text-primary hover:underline inline-flex items-center gap-1"
+                                                                >
+                                                                    {t(
+                                                                        "learnMore"
+                                                                    )}
+                                                                    <ExternalLink className="size-3.5 shrink-0" />
+                                                                </a>
+                                                            )}
                                                         </FormDescription>
                                                         <FormDescription>
                                                             {t.rich(

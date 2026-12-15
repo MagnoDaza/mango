@@ -245,7 +245,9 @@ export async function createOrg(
                 sshCaPublicKey?: string;
             } = {};
             if (encryptionKey) {
-                const ca = generateCA(`pangolin-ssh-ca-${orgId}`);
+                const ca = generateCA(
+                    `${build === "oss" ? "mango" : "pangolin"}-ssh-ca-${orgId}`
+                );
                 sshCaFields = {
                     sshCaPrivateKey: encrypt(ca.privateKeyPem, encryptionKey),
                     sshCaPublicKey: ca.publicKeyOpenSSH

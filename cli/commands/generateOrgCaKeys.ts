@@ -1,4 +1,5 @@
 import { CommandModule } from "yargs";
+import { build } from "@server/build";
 import { db, orgs } from "@server/db";
 import { eq } from "drizzle-orm";
 import { encrypt } from "@server/lib/crypto";
@@ -98,7 +99,9 @@ export const generateOrgCaKeys: CommandModule<{}, GenerateOrgCaKeysArgs> = {
                 }
             }
 
-            const ca = generateCA(`pangolin-ssh-ca-${orgId}`);
+            const ca = generateCA(
+                `${build === "oss" ? "mango" : "pangolin"}-ssh-ca-${orgId}`
+            );
             const encryptedPrivateKey = encrypt(ca.privateKeyPem, secret);
 
             await db

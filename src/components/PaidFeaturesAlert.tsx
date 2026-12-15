@@ -130,7 +130,7 @@ export function PaidFeaturesAlert({ tiers }: Props) {
     const enterpriseDocsLinkRenderer = getDocsLinkRenderer(ENTERPRISE_DOCS_URL);
     const bookADemoLinkRenderer = getBookADemoLinkRenderer();
 
-    if (env.flags.disableEnterpriseFeatures || suppressed) {
+    if (build === "oss" || env.flags.disableEnterpriseFeatures || suppressed) {
         return null;
     }
 
@@ -164,8 +164,7 @@ export function PaidFeaturesAlert({ tiers }: Props) {
                 </Card>
             ) : null}
 
-            {(build === "enterprise" || build === "oss") &&
-            !hasEnterpriseLicense ? (
+            {build === "enterprise" && !hasEnterpriseLicense ? (
                 <Card
                     data-slot="paid-features-alert"
                     className={bannerClassName}
@@ -177,10 +176,7 @@ export function PaidFeaturesAlert({ tiers }: Props) {
                                 {t.rich("ossEnterpriseEditionRequired", {
                                     enterpriseEditionLink:
                                         enterpriseDocsLinkRenderer,
-                                    bookADemoLink:
-                                        build === "oss"
-                                            ? () => null
-                                            : bookADemoLinkRenderer
+                                    bookADemoLink: bookADemoLinkRenderer
                                 })}
                             </span>
                         </div>

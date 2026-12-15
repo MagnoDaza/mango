@@ -1,5 +1,6 @@
 "use client";
 
+import { mangoDocsUrl } from "@app/lib/brand";
 import {
     SettingsContainer,
     SettingsSection,
@@ -215,7 +216,7 @@ function RdpServerForm({
                                 sitesField="selectedSites"
                                 destinationField="destination"
                                 destinationPortField="destinationPort"
-                                learnMoreHref="https://docs.pangolin.net/manage/resources/public/rdp#site-and-host-configuration"
+                                learnMoreHref={mangoDocsUrl("destino-rdp")}
                                 defaultPort={3389}
                             />
                         </SettingsSectionForm>

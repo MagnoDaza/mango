@@ -277,6 +277,7 @@ function OAuthSection() {
                 <SettingsSectionDescription>
                     {descriptions.section}{" "}
                     <LearnMoreLink
+                        mangoAnchor={isOidc ? "oidc" : undefined}
                         href={`/manage/identity-providers/${
                             variant === "google"
                                 ? "google"
@@ -317,7 +318,10 @@ function OAuthSection() {
                                             </SettingsSubsectionTitle>
                                             <SettingsSubsectionDescription>
                                                 {t("idpTokenDescription")}{" "}
-                                                <LearnMoreLink href="/manage/identity-providers/openid-connect#token-configuration" />
+                                                <LearnMoreLink
+                                                    href="/manage/identity-providers/openid-connect#token-configuration"
+                                                    mangoAnchor="oidc-token"
+                                                />
                                             </SettingsSubsectionDescription>
                                         </SettingsSubsectionHeader>
                                         <SettingsFormGrid>

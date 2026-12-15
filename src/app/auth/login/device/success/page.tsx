@@ -38,18 +38,16 @@ export default function DeviceAuthSuccessPage() {
                 window.location.href =
                     "intent://auth-success#Intent;scheme=pangolin;package=net.pangolin.Pangolin;end";
             }, 500);
-        } else if (isIOS) {
+        } else if (isIOS && build !== "oss") {
             // Wait 500ms then attempt to open the app
             setTimeout(() => {
                 // Try to open the app using deep link
                 window.location.href = "pangolin://";
 
-                if (build !== "oss") {
-                    setTimeout(() => {
-                        window.location.href =
-                            "https://apps.apple.com/app/pangolin/net.pangolin.Pangolin.PangoliniOS";
-                    }, 2000);
-                }
+                setTimeout(() => {
+                    window.location.href =
+                        "https://apps.apple.com/app/pangolin/net.pangolin.Pangolin.PangoliniOS";
+                }, 2000);
             }, 500);
         }
     }, []);

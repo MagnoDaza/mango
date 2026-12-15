@@ -1,5 +1,6 @@
 "use client";
 
+import { mangoDocsUrl } from "@app/lib/brand";
 import CopyTextBox from "@app/components/CopyTextBox";
 import DomainPicker from "@app/components/DomainPicker";
 import {
@@ -1187,7 +1188,7 @@ export default function Page() {
                                                                     "sshDaemonDisclaimer"
                                                                 )}{" "}
                                                                 <a
-                                                                    href="https://docs.pangolin.net/manage/ssh"
+                                                                    href={mangoDocsUrl("ssh")}
                                                                     target="_blank"
                                                                     rel="noopener noreferrer"
                                                                     className="text-primary hover:underline inline-flex items-center gap-1"
@@ -1326,7 +1327,7 @@ export default function Page() {
                                                                 sitesField="selectedSites"
                                                                 destinationField="destination"
                                                                 destinationPortField="destinationPort"
-                                                                learnMoreHref="https://docs.pangolin.net/manage/resources/public/ssh#site-and-host-configuration"
+                                                                learnMoreHref={mangoDocsUrl("destino-ssh")}
                                                                 defaultPort={22}
                                                             />
                                                         </Form>
@@ -1347,7 +1348,7 @@ export default function Page() {
                                                                 siteField="selectedSite"
                                                                 destinationField="destination"
                                                                 destinationPortField="destinationPort"
-                                                                learnMoreHref="https://docs.pangolin.net/manage/resources/public/ssh#site-and-host-configuration"
+                                                                learnMoreHref={mangoDocsUrl("destino-ssh")}
                                                                 defaultPort={22}
                                                             />
                                                         </Form>
@@ -1380,7 +1381,7 @@ export default function Page() {
                                                     sitesField="selectedSites"
                                                     destinationField="destination"
                                                     destinationPortField="destinationPort"
-                                                    learnMoreHref="https://docs.pangolin.net/manage/resources/public/rdp#site-and-host-configuration"
+                                                    learnMoreHref={mangoDocsUrl("destino-rdp")}
                                                     defaultPort={3389}
                                                 />
                                             </Form>
@@ -1411,7 +1412,7 @@ export default function Page() {
                                                     sitesField="selectedSites"
                                                     destinationField="destination"
                                                     destinationPortField="destinationPort"
-                                                    learnMoreHref="https://docs.pangolin.net/manage/resources/public/vnc#site-and-host-configuration"
+                                                    learnMoreHref={mangoDocsUrl("destino-vnc")}
                                                     defaultPort={5900}
                                                 />
                                             </Form>
@@ -1548,7 +1549,7 @@ export default function Page() {
                                     <SettingsSectionDescription>
                                         {t("resourceConfigDescription")}{" "}
                                         <a
-                                            href="https://docs.pangolin.net/manage/resources/public/raw-resources"
+                                            href={mangoDocsUrl("tcp-udp")}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="text-primary hover:underline inline-flex items-center gap-1"

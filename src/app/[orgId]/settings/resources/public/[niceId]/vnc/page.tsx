@@ -1,5 +1,6 @@
 "use client";
 
+import { mangoDocsUrl } from "@app/lib/brand";
 import {
     SettingsContainer,
     SettingsSection,
@@ -215,7 +216,7 @@ function VncServerForm({
                                 sitesField="selectedSites"
                                 destinationField="destination"
                                 destinationPortField="destinationPort"
-                                learnMoreHref="https://docs.pangolin.net/manage/resources/public/vnc"
+                                learnMoreHref={mangoDocsUrl("destino-vnc")}
                                 defaultPort={5900}
                             />
                         </SettingsSectionForm>

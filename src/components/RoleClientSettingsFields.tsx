@@ -1,5 +1,6 @@
 "use client";
 
+import { build } from "@server/build";
 import {
     Credenza,
     CredenzaBody,
@@ -399,15 +400,17 @@ function SectionCredenza({
                     <CredenzaTitle>{title}</CredenzaTitle>
                     <CredenzaDescription>
                         {description}{" "}
-                        <a
-                            href={CLIENT_SETTINGS_DOCS_URL}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-primary hover:underline inline-flex items-center gap-1"
-                        >
-                            {t("learnMore")}
-                            <ExternalLink className="size-3.5 shrink-0" />
-                        </a>
+                        {build !== "oss" && (
+                            <a
+                                href={CLIENT_SETTINGS_DOCS_URL}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-primary hover:underline inline-flex items-center gap-1"
+                            >
+                                {t("learnMore")}
+                                <ExternalLink className="size-3.5 shrink-0" />
+                            </a>
+                        )}
                     </CredenzaDescription>
                 </CredenzaHeader>
                 <CredenzaBody>{children}</CredenzaBody>

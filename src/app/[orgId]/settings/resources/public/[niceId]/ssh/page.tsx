@@ -1,5 +1,6 @@
 "use client";
 
+import { mangoDocsUrl } from "@app/lib/brand";
 import {
     SettingsContainer,
     SettingsSection,
@@ -485,7 +486,7 @@ function SshServerForm({
                                             sitesField="selectedSites"
                                             destinationField="destination"
                                             destinationPortField="destinationPort"
-                                            learnMoreHref="https://docs.pangolin.net/manage/resources/public/ssh#site-and-host-configuration"
+                                            learnMoreHref={mangoDocsUrl("destino-ssh")}
                                             defaultPort={22}
                                         />
                                     </SettingsFormCell>
@@ -498,7 +499,7 @@ function SshServerForm({
                                             siteField="selectedSite"
                                             destinationField="destination"
                                             destinationPortField="destinationPort"
-                                            learnMoreHref="https://docs.pangolin.net/manage/resources/public/ssh#site-and-host-configuration"
+                                            learnMoreHref={mangoDocsUrl("destino-ssh")}
                                             defaultPort={22}
                                         />
                                     </SettingsFormCell>

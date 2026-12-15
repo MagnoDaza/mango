@@ -1,5 +1,6 @@
 "use client";
 
+import { build } from "@server/build";
 import { Button } from "@app/components/ui/button";
 import { Shield, ArrowRight } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -8,6 +9,7 @@ import DismissableBanner from "./DismissableBanner";
 
 export const ResourcePoliciesBanner = () => {
     const t = useTranslations();
+    if (build === "oss") return null;
 
     return (
         <DismissableBanner
