@@ -69,3 +69,17 @@ test("mango_directory requires https issuer and at least one client", () => {
         "http://id.localhost"
     );
 });
+
+test("mango_directory app_client_id must be an allowed client", () => {
+    const parse = (app_client_id: string) =>
+        configSchema.parse({
+            ...minimalConfig,
+            mango_directory: { ...directoryConfig, app_client_id }
+        });
+
+    assert.equal(
+        parse("mango-inicio").mango_directory?.app_client_id,
+        "mango-inicio"
+    );
+    assert.throws(() => parse("other"), /app_client_id/);
+});

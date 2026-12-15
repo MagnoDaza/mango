@@ -549,6 +549,7 @@ export const configSchema = z
                     ),
                 idp_id: z.number().int().positive(),
                 allowed_clients: z.array(z.string().min(1)).min(1),
+                app_client_id: z.string().min(1).optional(),
                 services: z
                     .record(
                         z.string(),
@@ -568,6 +569,15 @@ export const configSchema = z
                         )
                     )
             })
+            .refine(
+                (d) =>
+                    !d.app_client_id ||
+                    d.allowed_clients.includes(d.app_client_id),
+                {
+                    message: "app_client_id must be one of allowed_clients",
+                    path: ["app_client_id"]
+                }
+            )
             .optional()
     })
     .refine(

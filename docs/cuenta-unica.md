@@ -52,6 +52,8 @@ Por cada app que use el directorio (por ejemplo «Mango Inicio»), crea en Pocke
 
 Copia su *Client ID*.
 
+Para «Mango Inicio», la URL de retorno es `com.magnodaza.mango.inicio:/oauth2redirect`.
+
 ## 4. Activar el directorio
 
 En `config/config.yml` de Mango:
@@ -62,6 +64,7 @@ mango_directory:
   idp_id: 1                      # número del proveedor Pocket ID en Mango
   allowed_clients:
     - "<client id de Mango Inicio>"
+  app_client_id: "<client id de Mango Inicio>"   # opcional: así la app solo pide la dirección de Mango
   services:                       # opcional, por dominio de recurso
     jellyfin.example.com:
       local_url: http://192.168.1.2:8096
@@ -70,7 +73,9 @@ mango_directory:
 
 Reinicia Mango (`docker restart pangolin`). El directorio queda en `GET https://mango.example.com/api/v1/mango/directory`, con `Authorization: Bearer <access token de Pocket ID>`. Devuelve los recursos públicos a los que el usuario tiene acceso, con `publicUrl`, `localUrl` y `androidPackage`.
 
-Sin el bloque `mango_directory`, el endpoint responde 404.
+Las apps encuentran Pocket ID solas en `GET https://mango.example.com/api/v1/mango/directory/config`. No hace falta iniciar sesión, y responde `{ "issuer": "...", "clientId": "..." }`. `clientId` es el `app_client_id`, que debe estar también en `allowed_clients`.
+
+Sin el bloque `mango_directory`, los dos endpoints responden 404.
 
 - **Solo apps autorizadas:** solo se aceptan tokens emitidos por Pocket ID para un cliente de `allowed_clients`.
 - **Dirección local:** `localUrl` es solo una pista para las apps. El SDK nunca le envía tokens.
