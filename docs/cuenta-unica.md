@@ -67,7 +67,7 @@ mango_directory:
   app_client_id: "<client id de Servicios Mango>"   # opcional: así la app solo pide la dirección de Mango
   services:                       # opcional, por dominio de recurso
     jellyfin.example.com:
-      local_url: http://192.168.1.2:8096
+      local_url: https://jellyfin.casa.example.com
       android_package: org.jellyfin.mobile
 ```
 
@@ -78,7 +78,7 @@ Las apps encuentran Pocket ID solas en `GET https://mango.example.com/api/v1/man
 Sin el bloque `mango_directory`, los dos endpoints responden 404.
 
 - **Solo apps autorizadas:** solo se aceptan tokens emitidos por Pocket ID para un cliente de `allowed_clients`.
-- **Dirección local:** `localUrl` es solo una pista para las apps. El SDK nunca le envía tokens.
+- **Dirección local:** `localUrl` es solo una pista para las apps. «Servicios Mango» solo la usa si es `https://` y su certificado es válido: así comprueba que responde tu servidor y no otro aparato con la misma IP. Nunca le envía los tokens de Pocket ID.
 
 ## 5. DNS dividido (opcional, recomendado)
 
